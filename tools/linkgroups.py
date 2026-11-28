@@ -161,7 +161,13 @@ for key,L2 in byc.items():
     for k in L2[1:]: u(L2[0],k,'card-nocolour')
 
 # hand-checked pairs the name test misses
-for a,b in [('g10','zweapon-spawn-014')]: u(a,b,'manual')
+for a,b in [('g10','zweapon-spawn-014'),
+  ('zhidden-package-213','zhidden-package-217'),   # same weed bag on the pallet by the box (2 submissions, 4 m apart)
+  ('zhidden-package-018','zhidden-package-128'),('zhidden-package-018','zeaster-egg-036'),  # giant crab lab easter egg x3
+  ('zhidden-package-016','zmagazine-050'),
+  ('zluxury-watch-017','zluxury-watch-037'),       # Crowex 'Ratface' on the same penthouse floor
+  ('zluxury-watch-005','zluxury-watch-041')]:      # watch by the safe, top floor (one entry unnamed)        # tattoo magazine on the UV-zapper shack
+  if a in title and b in title: u(a,b,'manual')
 C=collections.defaultdict(list)
 for k in list(par): C[f(k)].append(k)
 groups=sorted(sorted(v) for v in C.values() if len(v)>1)
