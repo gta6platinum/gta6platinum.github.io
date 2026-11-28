@@ -156,9 +156,9 @@ for i,x in enumerate(CH2):
 byc=collections.defaultdict(list)
 for k in cardz: byc[cid(k)[:2]].append(k)
 for key,L2 in byc.items():
-  cols={cid(k)[2] for k in L2 if cid(k)[2]}
-  if len(cols)<=1:
-    for k in L2[1:]: u(L2[0],k,'card-nocolour')
+  # a card written without a colour is only the same as the Standard one (or another colourless entry)
+  base=[k for k in L2 if cid(k)[2] in (None,'standard')]
+  for k in base[1:]: u(base[0],k,'card-nocolour')
 
 # hand-checked pairs the name test misses
 for a,b in [('g10','zweapon-spawn-014'),
