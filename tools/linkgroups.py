@@ -93,6 +93,9 @@ def link(k,g,why):
   if not g or g[0]=='?' or g.endswith('*') or k[0]=='k': return
   for z in G2K.get(g,[]):
     if z.startswith('zfence'): continue
+    ca,cb=cid(k),cid(z)
+    if ca and cb and (difflib.SequenceMatcher(None,ca[1].replace('&','and'),cb[1].replace('&','and')).ratio()<0.85 or (ca[2] and cb[2] and ca[2]!=cb[2])):
+      skipped.append((why+'-card',k,z));continue
     if same(k,z): u(k,z,why)
     else: skipped.append((why,k,z))
 skipped=[]
@@ -161,13 +164,15 @@ for key,L2 in byc.items():
   for k in base[1:]: u(base[0],k,'card-nocolour')
 
 # hand-checked pairs the name test misses
-for a,b in [('g10','zweapon-spawn-014'),
+for a,b in [('g10','zweapon-spawn-014'),('c216','zcard-backyard-wrestling-005'),('c243','zcard-legends-of-ratface-004'),('c244','zcard-legends-of-ratface-006'),('c248','zcard-legends-of-ratface-016'),('c323','zcollectible-card-120'),('c353','zcollectible-card-113'),('c375','zcollectible-card-122'),('c379','zhidden-package-004'),
+  ('c441','zcard-ed-comics-005'),('c443','zcard-ed-comics-015'),('c224','c441'),('c476','zcard-right-wing-008'),('c235','c476'),
+  ('c383','zcard-los-santos-pounders-016'),('c241','zcard-right-wing-002'),('c156','zcard-vice-city-club-de-futbol-003'),
   ('zhidden-package-213','zhidden-package-217'),   # same weed bag on the pallet by the box (2 submissions, 4 m apart)
   ('zhidden-package-018','zhidden-package-128'),('zhidden-package-018','zeaster-egg-036'),  # giant crab lab easter egg x3
   ('zhidden-package-016','zmagazine-050'),
   ('zluxury-watch-017','zluxury-watch-037'),       # Crowex 'Ratface' on the same penthouse floor
   ('zluxury-watch-005','zluxury-watch-041')]:      # watch by the safe, top floor (one entry unnamed)        # tattoo magazine on the UV-zapper shack
-  if a in title and b in title: u(a,b,'manual')
+  if (a in title or a in OT) and (b in title or b in OT): u(a,b,'manual')
 C=collections.defaultdict(list)
 for k in list(par): C[f(k)].append(k)
 groups=sorted(sorted(v) for v in C.values() if len(v)>1)
