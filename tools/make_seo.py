@@ -60,11 +60,19 @@ REG = {"en": {"VC": "Vice City", "VB": "Vice Beach", "VD": "Vice-Dale County", "
        "ar": {"VC": "Vice City", "VB": "Vice Beach", "VD": "مقاطعة Vice-Dale", "MA": "مقاطعة Mariana", "LE": "مقاطعة Leonard", "KE": "مقاطعة Kelly", "LU": "مقاطعة Lummox", "UN": ""}}
 
 
+ALIAS = {"Races": ["Unique races", "Race Challenges"]}
+
+
 def sub(group, name):
+    if name in ALIAS:
+        out = []
+        for a in ALIAS[name]:
+            out += sub(group, a)
+        return out
     for g in FULL:
         if g[0].endswith(group) or g[0] == group:
             for s in g[1]:
-                if s[0] == name:
+                if s[0] == name or s[0].startswith(name + " —"):
                     return s[1]
     raise KeyError(group + "/" + name)
 
