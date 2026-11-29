@@ -9,7 +9,7 @@ rep('<title>GTA 6 — Platinum Workspace</title>','<title>GTA Guide to Platinum<
 rep('GTA 6 — Platinum Workspace 🌴','GTA Guide to Platinum 🌴')
 rep('var SKEY="gta6plat_v1"','var SKEY="gta6guide_public_v1"')
 rep('syncMsg="Saved on this device"','syncMsg="Your progress is saved in this browser on this device"')
-rep('if(window.claude&&window.claude.use){window.claude.use("artifact")','if(false&&window.claude&&window.claude.use){window.claude.use("artifact")')
+rep('if(window.claude&&window.claude.use){window.claude.use("db")','if(false&&window.claude&&window.claude.use){window.claude.use("db")')
 rep('var DEFCHAP="2";','var DEFCHAP="";')
 s=s.replace('MOBT=["ch2","gmap","more","full"];','MOBT=["ch2","gmap","cards","full"];')
 rep('try{CHAP=localStorage.getItem("gta6chap")','try{CHAP=localStorage.getItem("gta6chap_pub")')

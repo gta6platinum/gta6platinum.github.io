@@ -907,10 +907,13 @@ function buildDoc(){
   var head='<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>'+esc(document.title)+'</title>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@600&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Monoton&family=Tajawal:wght@400;700;900&display=swap">\n'+document.getElementById("style").outerHTML+'\n';
   return "<!DOCTYPE html>\n<html lang=\"en\">\n<head>"+head+"</head>\n<body>\n<div id=\"app\"></div>\n<script type=\"application/json\" id=\"state\">"+json+"<\/script>\n<script id=\"main\">"+document.getElementById("main").textContent+"<\/script>\n</body>\n</html>";
 }
-function schedulePub(){if(!ART)return;clearTimeout(pubTimer);syncMsg="Saving…";renderSync();pubTimer=setTimeout(function(){
+function schedulePub(){if(DBREF){clearTimeout(pubTimer);syncMsg="Saving…";renderSync();pubTimer=setTimeout(dbWrite,1200);return}if(!ART)return;clearTimeout(pubTimer);syncMsg="Saving…";renderSync();pubTimer=setTimeout(function(){
   ART.publish(buildDoc()).then(function(){syncMsg="✓ Saved & synced";renderSync();}).catch(function(e){syncMsg="Saved on this device only";renderSync();});
 },2500);}
-if(window.claude&&window.claude.use){window.claude.use("artifact").then(function(a){if(a){ART=a;syncMsg="✓ Synced across your devices";renderSync();if(PENDING){try{localStorage.setItem(SKEY+"_retry",String(Date.now()))}catch(e){}schedulePub();}}}).catch(function(){});}
+var DBREF=null,dbBusy=false,dbAgain=false;
+function dbWrite(){if(!DBREF)return;if(dbBusy){dbAgain=true;return}dbBusy=true;DBREF.set({t:st.t,j:JSON.stringify(st)}).then(function(){syncMsg="✓ Saved & synced";renderSync()}).catch(function(){syncMsg="Saved on this device only";renderSync()}).then(function(){dbBusy=false;if(dbAgain){dbAgain=false;dbWrite()}})}
+function dbApply(d){if(!d||typeof d.j!=="string"||!(d.t>st.t))return;try{var o=JSON.parse(d.j);if(!o||typeof o.s!=="object")return;st=o;localStorage.setItem(SKEY,JSON.stringify(st))}catch(e){return}var a=document.getElementById("app"),y=window.scrollY,ay=a?a.scrollTop:0;if(cur==="gmap"){renderHead();if(GM.map)gmDraw()}else{render();window.scrollTo(0,y);if(a)a.scrollTop=ay}}
+if(window.claude&&window.claude.use){window.claude.use("db").then(function(db){if(!db)throw 0;DBREF=db.doc("progress/main");return DBREF.get().then(function(sn){var d=sn.exists?sn.data():null;if(d&&d.t>st.t)dbApply(d);else if(!d||st.t>d.t)dbWrite();syncMsg="✓ Synced across your devices";renderSync();DBREF.onSnapshot(function(x){if(x.exists&&!x.metadata.hasPendingWrites)dbApply(x.data())},function(){})})}).catch(function(){DBREF=null;window.claude.use("artifact").then(function(a){if(a){ART=a;syncMsg="✓ Synced across your devices";renderSync();if(PENDING){try{localStorage.setItem(SKEY+"_retry",String(Date.now()))}catch(e){}schedulePub();}}}).catch(function(){});});}
 
 /* ======================= HELPERS ======================= */
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
