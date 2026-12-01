@@ -1034,7 +1034,7 @@ var focus={town:"",item:"",kinds:{"🃏":1,"📸":1,"🧘":1,"🔫":1,"🏎️":
 function gotoMap(k){var it=IBYK[k];if(!it)return;focus.town=it.town;focus.item=k;go("map");setTimeout(function(){var e=document.getElementById("hl");if(e)e.scrollIntoView({block:"center",behavior:"smooth"})},60)}
 
 /* ======================= VIEWS ======================= */
-var TABS=[["ch2","🏁 Chapter guide"],["mis","📖 Missions"],["gmap","🗺️ Map"],["lists","📑 All lists"],["full","📋 Full checklist"],["trophy","🏆 Trophies"],["cards","🃏 Cards"],["wink","📸 WAiNK"],["more","🦩 More collectibles"],["cars","🏎️ Special cars"],["garage","🅿️ Garage & all cars"],["weap","🔫 Weapons"],["med","🧘 Meditation"],["codes","🔐 Codes"],["sum","📊 Totals"]];
+var TABS=[["ch2","🏁 Chapter guide"],["gmap","🗺️ Map"],["trophy","🏆 Trophies"],["mis","📖 Missions"],["full","📋 Full checklist"],["lists","📑 All lists"],["cards","🃏 Cards"],["wink","📸 WAiNK"],["more","🦩 More collectibles"],["cars","🏎️ Special cars"],["garage","🅿️ Garage & all cars"],["weap","🔫 Weapons"],["med","🧘 Meditation"],["codes","🔐 Codes"],["sum","📊 Totals"]];
 var cur=(location.hash||"").slice(1);if(!TABS.some(function(t){return t[0]===cur}))cur="ch2";
 var filt={region:"",q:"",hide:false,set:""};
 var app=document.getElementById("app");if(window.self!==window.top)document.documentElement.classList.add("emb");function toTop(){var a=document.getElementById("app");if(document.documentElement.classList.contains("emb")&&a)a.scrollTop=0;else window.scrollTo(0,0)}
@@ -1068,7 +1068,7 @@ document.addEventListener("click",function(e){if(e.target.closest("#sugBtn")||e.
 function renderSync(){var e=document.getElementById("sync");if(e){e.textContent=syncMsg;TUI(e)}renderVis()}
 setTimeout(loadVis,800);
 function renderHead(){var all=allKeys(),d=all.filter(isOn).length;document.getElementById("ptxt").textContent="Done "+d+" of "+all.length+" checklist items · Trophies "+cnt("t")[0]+"/55";document.getElementById("pbar").style.width=(100*d/all.length)+"%";TUI(document.getElementById("ptxt"));renderSync()}
-var SHORT={"ch2": "Chapter", "lists": "Lists", "gmap": "Map", "near": "Near me", "cards": "Cards", "wink": "WAiNK", "med": "Meditate", "mis": "Missions", "trophy": "Trophies", "weap": "Weapons", "cars": "Cars", "garage": "Garage", "more": "More finds", "full": "Checklist", "codes": "Codes", "sum": "Totals"},MOBT=["ch2","mis","gmap","lists"];
+var SHORT={"ch2": "Chapter", "lists": "Lists", "gmap": "Map", "near": "Near me", "cards": "Cards", "wink": "WAiNK", "med": "Meditate", "mis": "Missions", "trophy": "Trophies", "weap": "Weapons", "cars": "Cars", "garage": "Garage", "more": "More finds", "full": "Checklist", "codes": "Codes", "sum": "Totals"},MOBT=["ch2","gmap","trophy","mis"];
 function tIcon(t){return t[1].split(" ")[0]}
 
 var SIDX=null;
