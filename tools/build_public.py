@@ -14,7 +14,7 @@ rep('var DEFCHAP="2";','var DEFCHAP="";')
 s=s.replace('MOBT=["ch2","gmap","more","full"];','MOBT=["ch2","gmap","cards","full"];')
 rep('try{CHAP=localStorage.getItem("gta6chap")','try{CHAP=localStorage.getItem("gta6chap_pub")')
 rep('try{localStorage.setItem("gta6chap",CHAP)','try{localStorage.setItem("gta6chap_pub",CHAP)')
-rep("no email needed</a></footer>","no email needed</a><br>© 2026 Moe — GTA Guide to Platinum (our code, text & design). Videos © their creators. Official site: <a href=\"https://gta6platinum.github.io/\">gta6platinum.github.io</a></footer>")
+rep("no email needed</a></footer>","no email needed</a><br>© 2026 Moe — GTA Guide to Platinum (our code, text & design). Videos © their creators. Official site: <a href=\"https://gta6platinum.com/\">gta6platinum.com</a></footer>")
 DONATE=False  # donation button hidden (Nov 2026) — set True to bring it back
 if DONATE:
     d=open('tools/donate.html').read()
@@ -37,10 +37,10 @@ open('index.html','w').write(s)
 # --- share preview / SEO (public only) ---
 s=open('index.html').read()
 meta=('<meta name="description" content="Free GTA 6 platinum guide: every trophy, collectible, card, WAiNK spot, code and car, with a checklist that saves your progress. English, Arabic and Spanish.">'
- '<link rel="canonical" href="https://gta6platinum.github.io/">'
- '<meta property="og:type" content="website"><meta property="og:url" content="https://gta6platinum.github.io/">'
+ '<link rel="canonical" href="https://gta6platinum.com/">'
+ '<meta property="og:type" content="website"><meta property="og:url" content="https://gta6platinum.com/">'
  '<meta property="og:title" content="GTA Guide to Platinum"><meta property="og:description" content="Every GTA 6 trophy, collectible, code and car in one free checklist — English · العربية · Español">'
- '<meta property="og:image" content="https://gta6platinum.github.io/og.png"><meta name="twitter:card" content="summary_large_image">'
+ '<meta property="og:image" content="https://gta6platinum.com/og.png"><meta name="twitter:card" content="summary_large_image">'
  '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8F%86%3C/text%3E%3C/svg%3E">')
 if 'og:image' not in s:
     s=s.replace('<title>GTA Guide to Platinum</title>','<title>GTA Guide to Platinum</title>'+meta,1)
@@ -52,7 +52,7 @@ G=[("meteorites","Meteorites"),("collectible-cards","Cards"),("luxury-watches","
 nav='<nav id="seoGuides" style="max-width:860px;margin:0 auto;padding:8px 16px 120px;font:14px/1.9 Overpass,system-ui,sans-serif;color:#8b98a5">📚 GTA 6 location guides: '+' · '.join('<a style="color:#f2a93b" href="/%s/">%s</a>'%(a,b) for a,b in G)+'</nav>'
 # every guide page (EN + AR) linked straight from the home page so Google finds them all
 import re as _re
-_sm=[u.split('gta6platinum.github.io/')[1] for u in _re.findall(r'<loc>([^<]*)</loc>',open('sitemap.xml').read())]
+_sm=[u.split('gta6platinum.com/')[1] for u in _re.findall(r'<loc>([^<]*)</loc>',open('sitemap.xml').read())]
 _have={a+'/' for a,_ in G}
 _extra=[p for p in _sm if p and p not in _have]
 def _lab(p):

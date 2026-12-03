@@ -9,7 +9,7 @@ Run from the repo root:  python3 tools/make_seo.py
 import json, os, html, datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = "https://gta6platinum.github.io"
+SITE = "https://gta6platinum.com"
 M = open(os.path.join(ROOT, "tools/master.html"), encoding="utf-8").read()
 
 
@@ -314,7 +314,7 @@ def render(L, P, slug, kw, h1, desc, body):
 <script type="application/ld+json">%s</script><script type="application/ld+json">%s</script><style>%s</style></head><body>
 <header><a href="/">🌴 GTA Guide to Platinum</a><a href="%s" hreflang="%s">%s</a></header><main><p style="font-size:14px;margin:0"><a href="/">%s</a> › %s</p><h1>%s</h1>%s%s
 <a class="cta" href="/">%s</a></main>
-<footer>%s %s · %s · <a href="/">gta6platinum.github.io</a></footer>%s</body></html>""" % (
+<footer>%s %s · %s · <a href="/">gta6platinum.com</a></footer>%s</body></html>""" % (
         L, "rtl" if L == "ar" else "ltr", e(h1), e(desc), me, alt, me, e(h1), e(desc), SITE,
         json.dumps(ld, ensure_ascii=False), json.dumps(crumbs, ensure_ascii=False), CSS,
         other, "ar" if L == "en" else "en", u["other"], u["home"], e(kw), e(h1), body, nav, u["open"], u["updated"], TODAY, u["credit"], THUMB_JS)
