@@ -60,3 +60,19 @@ def _lab(p):
     return (t+' (عربي)') if p.startswith('ar/') else t
 nav=nav.replace('</nav>','<br>More: '+' · '.join('<a style="color:#8b98a5" href="/%s">%s</a>'%(p,_lab(p)) for p in _extra)+'</nav>')
 s=open('index.html').read();i=s.rindex('</body>');s=s[:i]+nav+'\n'+s[i:];open('index.html','w').write(s)
+# --- lighter page: move the ar/es translations out of index.html; only the visitor's language is loaded ---
+import hashlib,os
+s=open('index.html').read()
+open('/tmp/index_full.html','w').write(s)  # full single-file copy for tools/t.js
+k='var DT='
+i=s.index(k)+len(k);dec=json.JSONDecoder();DT,end=dec.raw_decode(s[i:]);j=i+end
+os.makedirs('i18n',exist_ok=True)
+ver={}
+for L in ('ar','es'):
+    body='window.__DT'+L+'='+json.dumps(DT[L],ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+';'
+    open('i18n/%s.js'%L,'w').write(body);ver[L]=hashlib.md5(body.encode()).hexdigest()[:8]
+s=s[:i]+'{"ar":window.__DTar||{},"es":window.__DTes||{}}'+s[j:]
+loader=('<script>(function(){var L="en";try{L=localStorage.getItem("gta6lang")||""}catch(e){}if(!L){var m=/gta6lang=(\\w+)/.exec(window.name||"");L=m?m[1]:"en"}'
+        'var V=%s;if(V[L])document.write(\'<script src="/i18n/\'+L+\'.js?v=\'+V[L]+\'"><\\/script>\')})();</script>')%json.dumps(ver)
+s=s.replace('<head>','<head>'+loader,1)
+open('index.html','w').write(s)
