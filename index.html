@@ -855,9 +855,9 @@ var SKEY="gta6guide_public_v1",st={t:0,s:{}};
 try{var emb=JSON.parse(document.getElementById("state").textContent);if(emb&&emb.s)st=emb;}catch(e){}
 var PENDING=false;
 try{var loc=JSON.parse(localStorage.getItem(SKEY)||"null");var hs0=JSON.parse(localStorage.getItem(SKEY+"_hist")||"[]");
+if(loc&&loc.s&&loc.t>st.t){st=loc;PENDING=true}
 var newer=hs0.filter(function(e){return e&&e.k&&e.t>st.t});
-if(newer.length){newer.sort(function(a,b){return a.t-b.t}).forEach(function(e){if(e.v)st.s[e.k]=1;else delete st.s[e.k]});st.t=Date.now();PENDING=true}
-else if(loc&&loc.s&&loc.t>st.t){st=loc;PENDING=true}
+if(newer.length){newer.sort(function(a,b){return a.t-b.t}).forEach(function(e){if(e.v)st.s[e.k]=1;else delete st.s[e.k]});st.t=Math.max(st.t,newer[newer.length-1].t);PENDING=true}
 if(PENDING){var lastTry=+(localStorage.getItem(SKEY+"_retry")||0);if(Date.now()-lastTry<15000)PENDING=false;}
 localStorage.setItem(SKEY,JSON.stringify(st));}catch(e){}
 try{if(st.mv!==2){var MMAP={"0": [0, 1, 2, 4, 3, 5, 6, 7, 8, 9, 10, 12, 11, 13, 17, 16, 19, 20, 21, 22, 23, 24], "1": [0, 9, 3, 4, 5, 12, 11, 13, 14, 16, 17], "3": [0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34], "4": [0, 1, 2, 3, 4, 8, 9]},ns={};Object.keys(st.s).forEach(function(k){var m=/^n(\d)_(\d+)$/.exec(k);if(m&&MMAP[m[1]]&&MMAP[m[1]][+m[2]]!=null)ns["n"+m[1]+"_"+MMAP[m[1]][+m[2]]]=st.s[k];else ns[k]=st.s[k]});st.s=ns;st.mv=2;st.t=Date.now();localStorage.setItem(SKEY,JSON.stringify(st))}}catch(e){}
