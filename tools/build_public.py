@@ -40,8 +40,8 @@ meta=('<meta name="description" content="Free GTA 6 platinum guide: every trophy
  '<link rel="canonical" href="https://gta6platinum.com/">'
  '<meta property="og:type" content="website"><meta property="og:url" content="https://gta6platinum.com/">'
  '<meta property="og:title" content="GTA Guide to Platinum"><meta property="og:description" content="Every GTA 6 trophy, collectible, code and car in one free checklist — English · العربية · Español">'
- '<meta property="og:image" content="https://gta6platinum.com/og.png"><meta name="twitter:card" content="summary_large_image">'
- '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8F%86%3C/text%3E%3C/svg%3E">')
+ '<meta property="og:image" content="https://gta6platinum.com/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg"><meta property="og:site_name" content="GTA Guide to Platinum"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://gta6platinum.com/og.jpg">'
+ '<link rel="icon" type="image/png" href="/favicon.png">')
 if 'og:image' not in s:
     s=s.replace('<title>GTA Guide to Platinum</title>','<title>GTA Guide to Platinum</title>'+meta,1)
 open('index.html','w').write(s)

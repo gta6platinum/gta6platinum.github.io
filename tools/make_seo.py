@@ -385,7 +385,7 @@ def render(L, P, slug, kw, h1, desc, body):
     return """<!DOCTYPE html><html lang="%s" dir="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%s | GTA Guide to Platinum</title><meta name="description" content="%s"><link rel="canonical" href="%s">%s
 <meta property="og:type" content="article"><meta property="og:url" content="%s"><meta property="og:title" content="%s"><meta property="og:description" content="%s">
-<meta property="og:image" content="%s/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="%s/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg"><meta property="og:site_name" content="GTA Guide to Platinum"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://gta6platinum.com/og.jpg">
 <script type="application/ld+json">%s</script><script type="application/ld+json">%s</script><style>%s</style></head><body>
 <header><a href="/">GTA Guide to Platinum</a><a href="%s" hreflang="%s">%s</a></header><main><p style="font-size:14px;margin:0"><a href="/">%s</a> › %s</p><h1>%s</h1>%s%s
 <a class="cta" href="/">%s</a></main>
