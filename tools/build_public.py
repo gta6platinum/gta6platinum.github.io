@@ -48,17 +48,38 @@ open('index.html','w').write(s)
 # --- static crawlable links to the per-collectible guide pages (tools/make_seo.py) ---
 import subprocess,sys
 subprocess.run([sys.executable,'tools/make_seo.py'],check=True,stdout=subprocess.DEVNULL)
-G=[("meteorites","Meteorites"),("collectible-cards","Cards"),("luxury-watches","Luxury watches"),("unique-weapons","Unique weapons"),("hidden-packages","Hidden packages"),("waink","WAiNK"),("missables","Missables"),("trophies","Trophies"),("story-missions","Story missions"),("standout-vehicles","Standout vehicles"),("garages","Garages"),("basketball-hoops","Basketball hoops"),("guides","All guides"),("ar/guides","📚 أدلة بالعربي")]
-nav='<nav id="seoGuides" style="max-width:860px;margin:0 auto;padding:8px 16px 120px;font:14px/1.9 Overpass,system-ui,sans-serif;color:#8b98a5">📚 GTA 6 location guides: '+' · '.join('<a style="color:#f2a93b" href="/%s/">%s</a>'%(a,b) for a,b in G)+'</nav>'
-# every guide page (EN + AR) linked straight from the home page so Google finds them all
-import re as _re
+import re as _re,html as _html
 _sm=[u.split('gta6platinum.com/')[1] for u in _re.findall(r'<loc>([^<]*)</loc>',open('sitemap.xml').read())]
-_have={a+'/' for a,_ in G}
-_extra=[p for p in _sm if p and p not in _have]
-def _lab(p):
-    t=p.strip('/').split('/')[-1].replace('-',' ').capitalize()
-    return (t+' (عربي)') if p.startswith('ar/') else t
-nav=nav.replace('</nav>','<br>More: '+' · '.join('<a style="color:#8b98a5" href="/%s">%s</a>'%(p,_lab(p)) for p in _extra)+'</nav>')
+_pages=[p for p in _sm if p and p.strip('/')]
+_ENL={"collectible-cards":"Cards","waink":"WAiNK","guides":"All guides","safe-codes":"Safe & door codes","base-jumps":"BASE jumps","scoop-containers":"SCOOP containers"}
+def _arlab(path):
+    try:h=_html.unescape(_re.search(r'<h1[^>]*>([^<]*)',open(path.strip('/')+'/index.html').read()).group(1))
+    except Exception:return None
+    t=_re.split(r' في GTA 6| — |: | – | \(',h)[0]
+    t=_re.sub(r'^(أماكن|مواقع|قائمة|كل)\s+','',t).replace(' GTA 6','').strip()
+    return t
+_en=[];_ar=[]
+_ORDER=["missables","trophies","story-missions","side-missions","meteorites","collectible-cards","luxury-watches","hidden-packages","unique-weapons","waink","safe-codes","garages","all-vehicles","all-weapons","standout-vehicles"]
+def _key(p):
+    sl=p.strip('/').split('/')[-1]
+    return (_ORDER.index(sl) if sl in _ORDER else 99, sl)
+for p in sorted(_pages,key=_key):
+    sl=p.strip('/').split('/')[-1]
+    if p.startswith('ar/'):
+        l=_arlab(p)
+        if l:_ar.append('<a href="/%s" lang="ar">%s</a>'%(p,_html.escape(l)))
+    else:
+        _en.append('<a href="/%s">%s</a>'%(p,_html.escape(_ENL.get(sl,sl.replace('-',' ').capitalize()))))
+_css=('<style>#seoGuides{max-width:860px;margin:0 auto;padding:16px 16px 130px;font:14px/1.5 Overpass,sans-serif;color:#b9c3cf}'
+ '#seoGuides section{background:#0b0221f2;border:1px solid #3a2a55;border-radius:14px;padding:12px 14px;margin:0 0 12px}'
+ '#seoGuides h2{font-size:15px;margin:0 0 8px;color:#fff;text-shadow:none}'
+ '#seoGuides .gl{display:flex;flex-wrap:wrap;gap:6px 8px}'
+ '#seoGuides .gl a{display:inline-flex;align-items:center;min-height:30px;padding:2px 10px;border-radius:999px;border:1px solid #3a2a55;color:#f2a93b;text-decoration:none;background:#160a2a;unicode-bidi:isolate}'
+ '#seoGuides .gl a:hover{border-color:#f2a93b}</style>')
+nav=(_css+'<nav id="seoGuides" aria-label="Guides">'
+ '<section dir="ltr" lang="en"><h2>GTA 6 location guides</h2><div class="gl">'+''.join(_en)+'</div></section>'
+ '<section dir="rtl" lang="ar"><h2>أدلة GTA 6 بالعربي</h2><div class="gl">'+''.join(_ar)+'</div></section>'
+ '</nav><script>(function(){try{if((localStorage.getItem("gta6lang")||"")==="ar"){var n=document.getElementById("seoGuides");n.insertBefore(n.children[1],n.children[0])}}catch(e){}})()</script>')
 s=open('index.html').read();i=s.rindex('</body>');s=s[:i]+nav+'\n'+s[i:];open('index.html','w').write(s)
 # --- lighter page: move the ar/es translations out of index.html; only the visitor's language is loaded ---
 import hashlib,os

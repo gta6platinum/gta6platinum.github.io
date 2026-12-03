@@ -42,15 +42,15 @@ var io=new IntersectionObserver(function(es){es.forEach(function(x){if(!x.isInte
 document.querySelectorAll('img[data-tid]').forEach(function(i){io.observe(i)})})()</script>"""
 
 UI = {
-    "en": dict(pin="📍 Map pin", photo="Photo: ", track="✅ Track these in the free checklist →",
+    "en": dict(pin="Map pin", photo="Photo: ", track="Track these in the free checklist →",
                saves="The checklist saves your progress on your phone, works in English, Arabic and Spanish, and has every other collectible too.",
-               open="✅ Open the full checklist →", more="More GTA 6 guides:", home="Home", updated="Updated",
+               open="Open the full checklist →", more="More GTA 6 guides:", home="Home", updated="Updated",
                credit="Locations and photos credited to their GTABase contributors · Free, no ads", other="العربية", cards="cards",
                chapter="Chapter %s", trophy="Trophy", grade="Grade", how="How to unlock", garage="Garage", loc="Location", price="Price",
                get="How to get it", all_guides="All guides"),
-    "ar": dict(pin="📍 مكانه على الخريطة", photo="تصوير: ", track="✅ تابعها في القائمة المجانية ←",
+    "ar": dict(pin="مكانه على الخريطة", photo="تصوير: ", track="تابعها في القائمة المجانية ←",
                saves="القائمة تحفظ تقدّمك على جوالك، وتشتغل بالعربي والإنجليزي والإسباني، وفيها كل المقتنيات الثانية.",
-               open="✅ افتح القائمة الكاملة ←", more="أدلة GTA 6 ثانية:", home="الرئيسية", updated="آخر تحديث",
+               open="افتح القائمة الكاملة ←", more="أدلة GTA 6 ثانية:", home="الرئيسية", updated="آخر تحديث",
                credit="الأماكن والصور بأسماء أصحابها في GTABase · مجاني وبدون إعلانات", other="English", cards="بطاقة",
                chapter="الفصل %s", trophy="التروفي", grade="الدرجة", how="طريقة الحصول عليه", garage="الكراج", loc="المكان", price="السعر",
                get="كيف تاخذه", all_guides="كل الأدلة"),
@@ -220,13 +220,13 @@ def build(L):
         cb.append("</ol>")
     nc, nl = sum(s[1] for s in SETS), len(CARDS)
     if L == "en":
-        add("collectible-cards", "Collectible Card Locations", "GTA 6 Collectible Card Locations — All %d Sets (%d of %d Cards Mapped)" % (len(SETS), nl, nc),
+        add("collectible-cards", "Collectible Card Locations", "GTA 6 Collectible Card Locations — All %d Cards in %d Sets (%d Spots Mapped)" % (nc, len(SETS), nl),
             "Every GTA 6 collectible card by set — %d cards across %d sets, including the missable Starlet Motel cards." % (nc, len(SETS)),
-            "".join(cb), "GTA 6 has %d collectible cards across %d sets. %d are mapped so far — the list grows as players find the rest. Some cards are missable: the Starlet Motel ones lock after Chapter 2." % (nc, len(SETS), nl))
+            "".join(cb), "GTA 6 has %d collectible cards across %d sets. %d card spots are mapped (some cards turn up in more than one place). Some cards are missable: the Starlet Motel ones lock after Chapter 2." % (nc, len(SETS), nl))
     else:
-        add("collectible-cards", "أماكن البطاقات", "أماكن بطاقات GTA 6 — كل الـ %d مجموعة (%d من %d بطاقة معروفة)" % (len(SETS), nl, nc),
+        add("collectible-cards", "أماكن البطاقات", "أماكن بطاقات GTA 6 — كل الـ %d بطاقة في %d مجموعة (%d مكان معروف)" % (nc, len(SETS), nl),
             "كل بطاقات GTA 6 حسب المجموعة — %d بطاقة في %d مجموعة، ومنها بطاقات Starlet Motel اللي تفوتك." % (nc, len(SETS)),
-            "".join(cb), "في GTA 6 فيه %d بطاقة في %d مجموعة. المعروف مكانه للحين %d، والقائمة تكبر كل ما لقى اللاعبين الباقي. بعض البطاقات تفوتك: بطاقات Starlet Motel تنقفل بعد الفصل 2." % (nc, len(SETS), nl))
+            "".join(cb), "في GTA 6 فيه %d بطاقة في %d مجموعة. عندنا %d مكان معروف للبطاقات (بعض البطاقات تطلع في أكثر من مكان). بعض البطاقات تفوتك: بطاقات Starlet Motel تنقفل بعد الفصل 2." % (nc, len(SETS), nl))
 
     # Trophies
     tb = ["<table><tr><th>%s</th><th>%s</th><th>%s</th></tr>" % (u["trophy"], u["grade"], u["how"])]
@@ -323,7 +323,7 @@ def build(L):
     for pp in PEOPLE:
         smb.append("<h2>%s%s</h2>" % (e(tr(pp[1])), (' <span class="tag">%s</span>' % ("Strangers &amp; Freaks" )) if pp[4] else ""))
         if pp[7]:
-            smb.append('<p class="d">📍 %s</p>' % e(tr(pp[7])))
+            smb.append('<p class="d">%s</p>' % e(tr(pp[7])))
         if pp[8]:
             smb.append('<p class="d">⚠️ %s</p>' % e(tr(pp[8])))
         smb.append("<ol>" + "".join("<li><b>%s</b>%s</li>" % (e(m[0]), ('<span class="d">%s</span>' % e(tr(m[1]))) if m[1] else "") for m in pp[9]) + "</ol>")
@@ -387,7 +387,7 @@ def render(L, P, slug, kw, h1, desc, body):
 <meta property="og:type" content="article"><meta property="og:url" content="%s"><meta property="og:title" content="%s"><meta property="og:description" content="%s">
 <meta property="og:image" content="%s/og.png"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">%s</script><script type="application/ld+json">%s</script><style>%s</style></head><body>
-<header><a href="/">🌴 GTA Guide to Platinum</a><a href="%s" hreflang="%s">%s</a></header><main><p style="font-size:14px;margin:0"><a href="/">%s</a> › %s</p><h1>%s</h1>%s%s
+<header><a href="/">GTA Guide to Platinum</a><a href="%s" hreflang="%s">%s</a></header><main><p style="font-size:14px;margin:0"><a href="/">%s</a> › %s</p><h1>%s</h1>%s%s
 <a class="cta" href="/">%s</a></main>
 <footer>%s %s · %s · <a href="/">gta6platinum.com</a></footer>%s</body></html>""" % (
         L, "rtl" if L == "ar" else "ltr", e(h1), e(desc), me, alt, me, e(h1), e(desc), SITE,
