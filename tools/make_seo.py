@@ -20,6 +20,7 @@ def grab(name):
 
 FULL, TROPHIES, CARDS, MIS, WAINK, CHAPI, GARAGES, IMGS, IMGSUB, SETS, DT = [
     grab(k) for k in ["FULL", "TROPHIES", "CARDS", "MIS", "WAINK", "CHAPI", "GARAGES", "IMGS", "IMGSUB", "SETS", "DT"]]
+CODES, MED, PEOPLE, VALL, WALL, CH2 = [grab(k) for k in ["CODES", "MED", "PEOPLE", "VALL", "WALL", "CH2"]]
 AR = DT["ar"]
 TODAY = datetime.date.today().isoformat()
 e = lambda s: html.escape(str(s), quote=True)
@@ -129,7 +130,7 @@ def build(L):
     P = []
 
     def pin(id_):
-        return '<a class="pin" href="https://www.gtabase.com/gta-6/map/#%s" target="_blank" rel="noopener">%s</a>' % (e(id_), u["pin"])
+        return '<a class="pin" href="/#pin=%s">%s</a>' % (e(id_), u["pin"])
 
     def thumb(id_):
         if id_ not in IMGS:
@@ -243,9 +244,10 @@ def build(L):
 
     # Missables
     mb = []
-    for ch in sorted(CHAPI, key=int):
+    CHX = dict(CHAPI); CHX["2"] = [[r[0], r[1], ""] for r in CH2]
+    for ch in sorted(CHX, key=int):
         mb.append("<h2>%s</h2><ol>" % (u["chapter"] % ch))
-        for r in CHAPI[ch]:
+        for r in CHX[ch]:
             mb.append("<li><b>%s</b><span class=\"d\">%s</span>%s</li>" % (
                 e(tr(r[0])), e(tr(r[1])), pin(r[2]) if len(r) > 2 and r[2] and not r[2].startswith("?") else ""))
         mb.append("</ol>")
@@ -288,6 +290,79 @@ def build(L):
         add("garages", "أماكن الكراجات", "كل كراجات GTA 6 — أماكنها وأسعارها وطريقة فتحها",
             "كل كراج في GTA 6 مع مكانه وسعره وطريقة فتحه. كل كراج تشتريه يزيد لك مكان سيارة.",
             "".join(gb), "كل كراج في GTA 6، كم سعره، وكيف تفتحه.")
+    # Safe & door codes
+    cdb = ["<table><tr><th>%s</th><th>%s</th><th>%s</th></tr>" % (("Code", "Where", "Notes") if L == "en" else ("الرمز", "المكان", "ملاحظات"))]
+    for c in CODES:
+        cdb.append("<tr><td><b>%s</b></td><td>%s</td><td>%s</td></tr>" % (e(tr(c[0])), e(tr(c[1])), e(tr(c[2])) + ((" — " + e(tr(c[3]))) if len(c) > 3 and c[3] else "")))
+    cdb.append("</table>")
+    if L == "en":
+        add("safe-codes", "Safe & Door Codes", "All GTA 6 Safe Codes & Door Codes (%d)" % len(CODES),
+            "Every known GTA 6 safe code and keypad door code: Kingpin Bowling 0300, Brooks Boatworks 6823, La Cascara 6969 and more.",
+            "".join(cdb), "Every safe and keypad code found in GTA 6 so far. Store, bank and jewelry safes change every robbery — look for a note or screen nearby.")
+    else:
+        add("safe-codes", "رموز الخزنات والأبواب", "كل رموز خزنات وأبواب GTA 6 (%d رمز)" % len(CODES),
+            "كل رموز الخزنات والأبواب المعروفة في GTA 6: Kingpin Bowling 0300 و Brooks Boatworks 6823 و La Cascara 6969 وغيرها.",
+            "".join(cdb), "كل رموز الخزنات والأبواب المعروفة في GTA 6. خزنات المحلات والبنوك والمجوهرات يتغير رمزها كل سرقة — دوّر ورقة أو شاشة قريبة.")
+
+    # Meditation spots
+    mdb = ["<ol>"]
+    for m in MED:
+        mdb.append("<li><b>%s</b><span class=\"d\">%s — %s</span></li>" % (e(tr(m[0])), e(tr(m[1])), e(tr(m[4])) if len(m) > 4 else ""))
+    mdb.append("</ol>")
+    if L == "en":
+        add("meditation-spots", "Meditation Spots", "All GTA 6 Meditation Spots — 18 Meditations at 10 Locations",
+            "Every GTA 6 meditation spot for the Positive Mental Attitude trophy: 10 locations, 18 meditations, and which ones need both Jason and Lucia.",
+            "".join(mdb), "Meditate at every spot for the Positive Mental Attitude trophy. Most spots count once for Jason and once for Lucia; 100% needs 15 of 18.")
+    else:
+        add("meditation-spots", "أماكن التأمل", "كل أماكن التأمل في GTA 6 — 18 تأمل في 10 أماكن",
+            "كل أماكن التأمل في GTA 6 لتروفي Positive Mental Attitude: 10 أماكن و18 تأمل، واللي منها تحتاج Jason و Lucia.",
+            "".join(mdb), "تأمل في كل مكان عشان تاخذ تروفي Positive Mental Attitude. أغلب الأماكن تنحسب مرة لـ Jason ومرة لـ Lucia، والـ 100% تحتاج 15 من 18.")
+
+    # Side missions (Strangers & Freaks)
+    smb = []
+    for pp in PEOPLE:
+        smb.append("<h2>%s%s</h2>" % (e(tr(pp[1])), (' <span class="tag">%s</span>' % ("Strangers &amp; Freaks" )) if pp[4] else ""))
+        if pp[7]:
+            smb.append('<p class="d">📍 %s</p>' % e(tr(pp[7])))
+        if pp[8]:
+            smb.append('<p class="d">⚠️ %s</p>' % e(tr(pp[8])))
+        smb.append("<ol>" + "".join("<li><b>%s</b>%s</li>" % (e(m[0]), ('<span class="d">%s</span>' % e(tr(m[1]))) if m[1] else "") for m in pp[9]) + "</ol>")
+    if L == "en":
+        add("side-missions", "Side Missions (Strangers & Freaks)", "All GTA 6 Side Missions — Strangers & Freaks, Where They Start",
+            "Every GTA 6 side mission (Strangers & Freaks) with where it starts, which chapter, missable warnings and which 8 count for the trophy.",
+            "".join(smb), "Every side questline in GTA 6, in the order they open, with where each one starts and what you can miss.")
+    else:
+        add("side-missions", "المهمات الجانبية", "كل المهمات الجانبية في GTA 6 — Strangers & Freaks ووين تبدأ",
+            "كل مهمات GTA 6 الجانبية (Strangers & Freaks): وين تبدأ، أي فصل، اللي تفوتك، والـ 8 اللي تنحسب للتروفي.",
+            "".join(smb), "كل سلاسل المهمات الجانبية في GTA 6 بترتيب فتحها، مع مكان بداية كل وحدة واللي ممكن يفوتك.")
+
+    # All vehicles
+    vb = ["<table><tr><th>%s</th><th>%s</th><th>%s</th></tr>" % (("Vehicle", "Class / maker", "Based on") if L == "en" else ("المركبة", "الفئة / الشركة", "مأخوذة من"))]
+    for v in sorted(VALL, key=lambda x: (x[2], x[1])):
+        vb.append("<tr><td><b>%s</b>%s</td><td>%s</td><td>%s</td></tr>" % (e(v[1]), ('<span class="d">%s</span>' % e(tr(v[10]))) if len(v) > 10 and v[10] else "", e(v[2] + " · " + v[3]), e(v[4])))
+    vb.append("</table>")
+    if L == "en":
+        add("all-vehicles", "All Vehicles", "Every GTA 6 Vehicle — All %d Cars, Bikes, Boats & Aircraft" % len(VALL),
+            "The full GTA 6 vehicle list: all %d cars, bikes, boats, planes and helicopters with class, maker and the real car each is based on." % len(VALL),
+            "".join(vb), "Every vehicle in GTA 6, sorted by class, with the real-life model it's based on and where to find the special ones.")
+    else:
+        add("all-vehicles", "كل المركبات", "كل مركبات GTA 6 — %d سيارة ودباب وقارب وطيارة" % len(VALL),
+            "قائمة مركبات GTA 6 كاملة: كل الـ %d سيارة ودباب وقارب وطيارة مع الفئة والشركة والسيارة الحقيقية المأخوذة منها." % len(VALL),
+            "".join(vb), "كل مركبة في GTA 6 مرتبة حسب الفئة، مع الموديل الحقيقي المأخوذة منه ومكان المميزة منها.")
+
+    # All weapons
+    wb2 = ["<table><tr><th>%s</th><th>%s</th><th>%s</th></tr>" % (("Weapon", "Class / maker", "How to get") if L == "en" else ("السلاح", "الفئة / الشركة", "كيف تاخذه"))]
+    for w in sorted(WALL, key=lambda x: (x[2], x[1])):
+        wb2.append("<tr><td><b>%s</b></td><td>%s</td><td>%s</td></tr>" % (e(w[1]), e(w[2] + (" · " + w[4] if w[4] else "")), e(tr(w[9])) if len(w) > 9 and w[9] else ""))
+    wb2.append("</table>")
+    if L == "en":
+        add("all-weapons", "All Weapons", "Every GTA 6 Weapon — All %d Guns, Unique Variants & Where to Get Them" % len(WALL),
+            "The full GTA 6 weapon list: all %d weapons including unique variants, with the shop or spot where each one is found." % len(WALL),
+            "".join(wb2), "Every weapon in GTA 6 — standard guns and unique variants — with the shop or spot for each one.")
+    else:
+        add("all-weapons", "كل الأسلحة", "كل أسلحة GTA 6 — %d سلاح والنسخ الفريدة ووين تلقاها" % len(WALL),
+            "قائمة أسلحة GTA 6 كاملة: كل الـ %d سلاح مع النسخ الفريدة، والمحل أو المكان اللي تلقى فيه كل واحد." % len(WALL),
+            "".join(wb2), "كل سلاح في GTA 6 — العادية والنسخ الفريدة — مع المحل أو المكان لكل واحد.")
     return P
 
 
