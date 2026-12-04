@@ -171,8 +171,21 @@ for a,b in [('g10','zweapon-spawn-014'),('c216','zcard-backyard-wrestling-005'),
   ('zhidden-package-018','zhidden-package-128'),('zhidden-package-018','zeaster-egg-036'),  # giant crab lab easter egg x3
   ('zhidden-package-016','zmagazine-050'),
   ('zluxury-watch-017','zluxury-watch-037'),       # Crowex 'Ratface' on the same penthouse floor
-  ('zluxury-watch-005','zluxury-watch-041')]:      # watch by the safe, top floor (one entry unnamed)        # tattoo magazine on the UV-zapper shack
-  if (a in title or a in OT) and (b in title or b in OT): u(a,b,'manual')
+  ('zluxury-watch-005','zluxury-watch-041'),
+  # Dec 4 duplicate audit (pins < ~10 m apart, same thing)
+  ('zluxury-watch-015','zluxury-watch-036'),        # Belpoint sunken yacht safe watch (Moe confirmed)
+  ('zhidden-package-029','zcocaine-flamingo-061'),  # Key Lento house-corner flamingo
+  ('zhidden-package-034','zcocaine-flamingo-015'),  # Port Gellhorn trailer park flamingo
+  ('zcocaine-flamingo-020','zcocaine-flamingo-022'),# small-island swamp camp flamingo by the chair
+  ('zscoop-container-156','zscoop-container-163'),  # same SCOOP container (cocaine)
+  ('zmeteorite-145','zmeteorite-149'),              # few metres east of the Leonida Bay carcass
+  ('zeaster-egg-022','zeaster-egg-104'),            # Underwater Facility 1 = Underwater Base
+  ('zbook-swap-007','zbook-swap-010'),              # Killer Prom turtle bookcase
+  ('zstandout-vehicle-078','zstandout-vehicle-134'),# Leonida Man Seashark
+  ('zcard-right-wing-014','zcard-right-wing-035'),  # Right Wing (Red), Bayside Apartments ground floor
+  ('f3','zhidden-package-071')]:                    # Belpoint: flamingo inside the burning container      # watch by the safe, top floor (one entry unnamed)        # tattoo magazine on the UV-zapper shack
+  ok=lambda x:x in title or x in OT or re.match(r'^f\d+$',x)
+  if ok(a) and ok(b): u(a,b,'manual')
 C=collections.defaultdict(list)
 for k in list(par): C[f(k)].append(k)
 groups=sorted(sorted(v) for v in C.values() if len(v)>1)
