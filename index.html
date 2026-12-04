@@ -883,7 +883,7 @@ function schedulePub(){if(typeof syPushSoon==="function")syPushSoon();if(DBREF){
 var DBREF=null,dbBusy=false,dbAgain=false;
 function dbWrite(){if(!DBREF)return;if(dbBusy){dbAgain=true;return}dbBusy=true;DBREF.set({t:st.t,j:JSON.stringify(st)}).then(function(){syncMsg="✓ Saved & synced";renderSync()}).catch(function(){syncMsg="Saved on this device only";renderSync()}).then(function(){dbBusy=false;if(dbAgain){dbAgain=false;dbWrite()}})}
 function dbApply(d){if(!d||typeof d.j!=="string"||!(d.t>st.t))return;try{var o=JSON.parse(d.j);if(!o||typeof o.s!=="object")return;st=o;localStorage.setItem(SKEY,JSON.stringify(st))}catch(e){return}var a=document.getElementById("app"),y=window.scrollY,ay=a?a.scrollTop:0;if(cur==="gmap"){renderHead();if(GM.map)gmDraw()}else{render();window.scrollTo(0,y);if(a)a.scrollTop=ay}}
-if(false&&window.claude&&window.claude.use){window.claude.use("db").then(function(db){if(!db)throw 0;DBREF=db.doc("progress/main");return DBREF.get().then(function(sn){var d=sn.exists?sn.data():null;if(d&&d.t>st.t)dbApply(d);else if(!d||st.t>d.t)dbWrite();syncMsg="✓ Synced across your devices";renderSync();DBREF.onSnapshot(function(x){if(x.exists&&!x.metadata.hasPendingWrites)dbApply(x.data())},function(){})})}).catch(function(){DBREF=null;window.claude.use("artifact").then(function(a){if(a){ART=a;syncMsg="✓ Synced across your devices";renderSync();if(PENDING){try{localStorage.setItem(SKEY+"_retry",String(Date.now()))}catch(e){}schedulePub();}}}).catch(function(){});});}
+if(false&&window.claude&&window.claude.use){window.claude.use("db").then(function(db){if(!db)throw 0;DBREF=db.doc("progress/main");hSyncInit(db);return DBREF.get().then(function(sn){var d=sn.exists?sn.data():null;if(d&&d.t>st.t)dbApply(d);else if(!d||st.t>d.t)dbWrite();syncMsg="✓ Synced across your devices";renderSync();DBREF.onSnapshot(function(x){if(x.exists&&!x.metadata.hasPendingWrites)dbApply(x.data())},function(){})})}).catch(function(){DBREF=null;window.claude.use("artifact").then(function(a){if(a){ART=a;syncMsg="✓ Synced across your devices";renderSync();if(PENDING){try{localStorage.setItem(SKEY+"_retry",String(Date.now()))}catch(e){}schedulePub();}}}).catch(function(){});});}
 
 /* ======================= HELPERS ======================= */
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -1093,7 +1093,13 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")document.que
 
 var HKEY=SKEY+"_hist";
 var HMAX=100000;function hGet(){try{return JSON.parse(localStorage.getItem(HKEY)||"[]").map(function(e){return Array.isArray(e)?{k:e[0],v:e[1],t:e[2]*1000,u:e[3]||undefined}:e})}catch(e){return[]}}
-function hSet(a){a=a.slice(-HMAX).map(function(e){return e.reset?e:[e.k,e.v,Math.round(e.t/1000)].concat(e.u?[1]:[])});while(a.length){try{localStorage.setItem(HKEY,JSON.stringify(a));return}catch(x){a=a.slice(Math.ceil(a.length/10))}}}
+var HREF=null,hTimer=null;
+function hRaw(){try{return JSON.parse(localStorage.getItem(HKEY)||"[]")}catch(e){return[]}}
+function hTs(e){return Array.isArray(e)?e[2]:Math.round((e.t||0)/1000)}
+function hMerge(x,y){var m={},o=[];x.concat(y).forEach(function(e){var id=JSON.stringify(e);if(!m[id]){m[id]=1;o.push(e)}});o.sort(function(p,q){return hTs(p)-hTs(q)});return o.slice(-HMAX)}
+function hPush(){if(!HREF)return;clearTimeout(hTimer);hTimer=setTimeout(function(){HREF.set({t:Date.now(),h:JSON.stringify(hRaw().slice(-20000))}).catch(function(){})},3000)}
+function hSyncInit(db){try{HREF=db.doc("progress/hist");HREF.get().then(function(sn){var d=sn.exists?sn.data():null,loc=hRaw(),rem=[];try{rem=d&&typeof d.h==="string"?JSON.parse(d.h):[]}catch(e){}var mg=hMerge(loc,rem);try{localStorage.setItem(HKEY,JSON.stringify(mg))}catch(e){}if(mg.length!==rem.length)hPush();var m=document.getElementById("hlist");if(m&&m.offsetParent)hRender()}).catch(function(){})}catch(e){HREF=null}}
+function hSet(a){a=a.slice(-HMAX).map(function(e){return e.reset?e:[e.k,e.v,Math.round(e.t/1000)].concat(e.u?[1]:[])});while(a.length){try{localStorage.setItem(HKEY,JSON.stringify(a));hPush();return}catch(x){a=a.slice(Math.ceil(a.length/10))}}}
 function hLog(e){e.t=Date.now();var a=hGet();a.push(e);hSet(a)}
 function hName(k){if(!SIDX)SIDX=buildIndex();for(var i=0;i<SIDX.length;i++)if(SIDX[i].k===k)return SIDX[i].lab+" — "+SIDX[i].txt.slice(0,90);return k}
 function hTime(t){var d=new Date(t);return d.toLocaleDateString()+" "+d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}
