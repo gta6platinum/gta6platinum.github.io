@@ -43,8 +43,8 @@ T = {
  "ar": dict(
   dir="rtl", home="الرئيسية", back="ارجع للدليل المجاني", lang_name="العربية",
   nav={"premium": "باقة البلاتينيوم", "terms": "الشروط والأحكام", "privacy": "سياسة الخصوصية", "refund": "سياسة الاسترجاع", "contact": "التواصل والشكاوى"},
-  updated="آخر تحديث", foot="موقع معجبين غير رسمي، وغير تابع لـ Rockstar Games ولا Take-Two Interactive.",
-  seller="يدير موقع GTA Guide to Platinum مستقل سعودي يعمل بوثيقة عمل حر سعودية (منصة العمل الحر freelance.sa)",
+  updated="آخر تحديث", foot="موقع معجبين غير رسمي، وغير تابع لـ <bdi>Rockstar Games</bdi> ولا <bdi>Take-Two Interactive</bdi>.",
+  seller="يدير موقع <bdi>GTA Guide to Platinum</bdi> مستقل سعودي يعمل بوثيقة عمل حر من منصة العمل الحر",
  ),
  "es": dict(
   dir="ltr", home="Inicio", back="Volver a la guía gratuita", lang_name="Español",
@@ -146,7 +146,7 @@ def terms(L):
     S = seller(L)
     if L == "en":
         return ("Terms & Conditions", "The terms for using gta6platinum.com and buying Platinum Pass.",
-            "<p>%s By using gta6platinum.com you agree to these terms.</p>" % e(S) +
+            "<p>%s By using gta6platinum.com you agree to these terms.</p>" % S +
             "<h2>1. The free guide</h2><p>The guide, checklist, map and location pages are free. They are made from player guides and our own research and may contain mistakes or missing items. Use them at your own judgement; we are not responsible for lost progress, missed collectibles or trophies in your game.</p>"
             "<h2>2. Unofficial fan site</h2><p>This site is not affiliated with or endorsed by Rockstar Games or Take-Two Interactive. Grand Theft Auto and GTA are their trademarks. Map data and photos are credited to their sources.</p>"
             "<h2>3. Platinum Pass</h2><ul><li>Platinum Pass is a one-time digital purchase (%d SAR) that unlocks extra tools on this site. There is no subscription and no automatic renewal.</li>"
@@ -161,7 +161,7 @@ def terms(L):
             "<h2>8. Contact</h2><p><a href=\"mailto:%s\">%s</a> — see <a href=\"/contact/\">Contact & Complaints</a>.</p>" % (EMAIL, EMAIL))
     if L == "ar":
         return ("الشروط والأحكام", "شروط استخدام gta6platinum.com وشراء باقة البلاتينيوم.",
-            "<p>%s باستخدامك gta6platinum.com أنت توافق على هذه الشروط.</p>" % e(S) +
+            "<p>%s باستخدامك <bdi>gta6platinum.com</bdi> أنت توافق على هذه الشروط.</p>" % S +
             "<h2>1. الدليل المجاني</h2><p>الدليل والقائمة والخريطة وصفحات الأماكن مجانية. نجمعها من أدلة اللاعبين وبحثنا الخاص، وممكن يكون فيها أخطاء أو أشياء ناقصة. استخدمها على مسؤوليتك، وما نتحمل مسؤولية أي تقدّم ضايع أو مقتنيات أو تروفيات فاتتك في لعبتك.</p>"
             "<h2>2. موقع معجبين غير رسمي</h2><p>الموقع غير تابع لـ Rockstar Games ولا Take-Two Interactive ولا معتمد منهم. Grand Theft Auto وGTA علامات تجارية لهم. بيانات الخريطة والصور منسوبة لمصادرها.</p>"
             "<h2>3. باقة البلاتينيوم</h2><ul><li>باقة البلاتينيوم شراء رقمي بدفعة وحدة (%d ريال) يفتح أدوات إضافية في الموقع. ما فيها اشتراك ولا تجديد تلقائي.</li>"
@@ -175,7 +175,7 @@ def terms(L):
             "<h2>7. النظام المطبّق</h2><p>تخضع هذه الشروط لأنظمة المملكة العربية السعودية.</p>"
             "<h2>8. التواصل</h2><p><a href=\"mailto:%s\">%s</a> — شوف <a href=\"/ar/contact/\">التواصل والشكاوى</a>.</p>" % (EMAIL, EMAIL))
     return ("Términos y condiciones", "Los términos para usar gta6platinum.com y comprar Platinum Pass.",
-        "<p>%s Al usar gta6platinum.com aceptas estos términos.</p>" % e(S) +
+        "<p>%s Al usar gta6platinum.com aceptas estos términos.</p>" % S +
         "<h2>1. La guía gratuita</h2><p>La guía, la lista, el mapa y las páginas de ubicaciones son gratis. Se basan en guías de jugadores y en nuestra propia investigación y pueden contener errores u omisiones. Úsalas bajo tu criterio; no somos responsables de progreso perdido ni de coleccionables o trofeos perdidos en tu partida.</p>"
         "<h2>2. Sitio de fans no oficial</h2><p>Este sitio no está afiliado ni respaldado por Rockstar Games ni Take-Two Interactive. Grand Theft Auto y GTA son marcas suyas. Los datos del mapa y las fotos se atribuyen a sus fuentes.</p>"
         "<h2>3. Platinum Pass</h2><ul><li>Platinum Pass es una compra digital única (%d SAR) que desbloquea herramientas extra en este sitio. Sin suscripción ni renovación automática.</li>"
@@ -193,7 +193,7 @@ def terms(L):
 def privacy(L):
     if L == "en":
         return ("Privacy Policy", "What gta6platinum.com stores about you, and what it doesn't.",
-            "<p>%s We collect as little as possible.</p>" % e(seller(L)) +
+            "<p>%s We collect as little as possible.</p>" % seller(L) +
             "<h2>What stays on your device</h2><p>Your checklist progress, language and chapter are saved in your browser's local storage. They are not sent to us. Clearing your browser data removes them.</p>"
             "<h2>What we receive</h2><ul><li><b>Suggestions:</b> if you use the \"Tell us\" form, we receive the text and link you type. Don't include personal details.</li>"
             "<li><b>Platinum Pass purchases:</b> your email address, the payment reference, the amount and date, and your activation status (including how many devices are activated). We use this only to deliver and restore your Pass, handle refunds and meet legal record-keeping.</li>"
@@ -204,7 +204,7 @@ def privacy(L):
             "<h2>Your rights</h2><p>Under Saudi Arabia's Personal Data Protection Law you can ask what we hold about you, ask us to correct it, or ask us to delete it (except records we must keep by law). Email <a href=\"mailto:%s\">%s</a>.</p>" % (EMAIL, EMAIL))
     if L == "ar":
         return ("سياسة الخصوصية", "وش يحفظ gta6platinum.com عنك، ووش ما يحفظ.",
-            "<p>%s نجمع أقل قدر ممكن من البيانات.</p>" % e(seller(L)) +
+            "<p>%s نجمع أقل قدر ممكن من البيانات.</p>" % seller(L) +
             "<h2>اللي يبقى على جهازك</h2><p>تقدّمك في القائمة ولغتك وفصلك تنحفظ في متصفحك (التخزين المحلي)، وما تنرسل لنا. إذا مسحت بيانات المتصفح تنمسح.</p>"
             "<h2>اللي يوصلنا</h2><ul><li><b>الاقتراحات:</b> إذا استخدمت نموذج «قول لنا»، يوصلنا النص والرابط اللي تكتبه. لا تكتب فيه معلومات شخصية.</li>"
             "<li><b>شراء باقة البلاتينيوم:</b> إيميلك، ورقم عملية الدفع، والمبلغ والتاريخ، وحالة التفعيل (وكم جهاز مفعّل). نستخدمها بس عشان نسلّمك الباقة ونرجّعها لك، ونعالج الاسترجاع، ونحفظ السجلات اللي يطلبها النظام.</li>"
@@ -214,7 +214,7 @@ def privacy(L):
             "<h2>مدة الحفظ</h2><p>سجلات الشراء تنحفظ المدة اللي يطلبها النظام للسجلات المالية، والاقتراحات تنحذف بعد ما نتعامل معها.</p>"
             "<h2>حقوقك</h2><p>حسب نظام حماية البيانات الشخصية في المملكة، تقدر تطلب تعرف وش نحفظ عنك، أو تصحيحه، أو حذفه (إلا السجلات اللي النظام يلزمنا نحفظها). راسلنا على <a href=\"mailto:%s\">%s</a>.</p>" % (EMAIL, EMAIL))
     return ("Política de privacidad", "Qué guarda gta6platinum.com sobre ti y qué no.",
-        "<p>%s Recogemos lo mínimo posible.</p>" % e(seller(L)) +
+        "<p>%s Recogemos lo mínimo posible.</p>" % seller(L) +
         "<h2>Lo que se queda en tu dispositivo</h2><p>Tu progreso, idioma y capítulo se guardan en el almacenamiento local de tu navegador. No nos llegan. Si borras los datos del navegador, se eliminan.</p>"
         "<h2>Lo que recibimos</h2><ul><li><b>Sugerencias:</b> si usas el formulario, recibimos el texto y el enlace que escribas. No incluyas datos personales.</li>"
         "<li><b>Compras de Platinum Pass:</b> tu correo, la referencia del pago, el importe y la fecha, y el estado de activación (incluido cuántos dispositivos). Solo lo usamos para entregar y restaurar tu Pass, gestionar reembolsos y cumplir la obligación legal de conservar registros.</li>"
@@ -257,7 +257,7 @@ def refund(L):
 def contact(L):
     if L == "en":
         return ("Contact & Complaints", "How to reach GTA Guide to Platinum for questions, payment problems, complaints and suggestions.",
-            "<p>%s</p>" % e(seller(L)) +
+            "<p>%s</p>" % seller(L) +
             "<h2>Email</h2><p><a href=\"mailto:%s\">%s</a> — for questions, Platinum Pass problems, refunds and complaints. We reply within 2 business days.</p>" % (EMAIL, EMAIL) +
             "<h2>Complaints and suggestions</h2><ul><li>Send your complaint by email with as much detail as you can (and your payment reference if it's about a purchase). We confirm we received it and reply within 2 business days.</li>"
             "<li>Found a wrong location or something missing in the guide? Use the \"Tell us\" button at the bottom of the <a href=\"/\">checklist</a> — no email needed.</li>"
@@ -265,14 +265,14 @@ def contact(L):
             "<h2>If you're not satisfied</h2><p>Customers in Saudi Arabia can also contact the Ministry of Commerce (call 1900 or use its official complaints app).</p>")
     if L == "ar":
         return ("التواصل والشكاوى", "كيف تتواصل مع GTA Guide to Platinum للأسئلة ومشاكل الدفع والشكاوى والاقتراحات.",
-            "<p>%s</p>" % e(seller(L)) +
+            "<p>%s</p>" % seller(L) +
             "<h2>الإيميل</h2><p><a href=\"mailto:%s\">%s</a> — للأسئلة ومشاكل باقة البلاتينيوم والاسترجاع والشكاوى. نرد خلال يومين عمل.</p>" % (EMAIL, EMAIL) +
             "<h2>الشكاوى والاقتراحات</h2><ul><li>أرسل شكواك على الإيميل بأكبر قدر من التفاصيل (ورقم عملية الدفع إذا كانت عن شراء). نأكد لك استلامها ونرد خلال يومين عمل.</li>"
             "<li>لقيت مكان غلط أو شي ناقص في الدليل؟ استخدم زر «قول لنا» تحت في <a href=\"/\">القائمة</a>، بدون إيميل.</li>"
             "<li>للمجتمع والأسئلة السريعة: <a href=\"https://discord.gg/abvaz7gcze\" rel=\"noopener\">سيرفرنا في ديسكورد</a>.</li></ul>"
             "<h2>إذا ما رضيت بالحل</h2><p>تقدر كعميل في السعودية تتواصل بعد مع وزارة التجارة (اتصل على 1900 أو استخدم تطبيق البلاغات الرسمي حقهم).</p>")
     return ("Contacto y reclamaciones", "Cómo contactar con GTA Guide to Platinum para preguntas, problemas de pago, reclamaciones y sugerencias.",
-        "<p>%s</p>" % e(seller(L)) +
+        "<p>%s</p>" % seller(L) +
         "<h2>Correo</h2><p><a href=\"mailto:%s\">%s</a> — para preguntas, problemas con Platinum Pass, reembolsos y reclamaciones. Respondemos en 2 días hábiles.</p>" % (EMAIL, EMAIL) +
         "<h2>Reclamaciones y sugerencias</h2><ul><li>Envía tu reclamación por correo con todos los detalles posibles (y la referencia del pago si es sobre una compra). Confirmamos la recepción y respondemos en 2 días hábiles.</li>"
         "<li>¿Una ubicación incorrecta o algo que falta en la guía? Usa el botón \"Cuéntanos\" al final de la <a href=\"/\">lista</a>, sin correo.</li>"
@@ -310,9 +310,9 @@ def render(L, slug):
 <link rel="icon" type="image/png" href="/favicon.png">%s<style>%s</style></head><body>
 <header><a href="/">GTA Guide to Platinum</a><span class="lg">%s</span></header><main><p style="font-size:14px;margin:0"><a href="%s">%s</a> › %s</p><h1>%s</h1>%s
 <p style="margin-top:36px"><a href="/">%s</a></p></main>
-<footer>%s<br>%s<br>%s: %s · <a href="mailto:%s">%s</a></footer></body></html>""" % (
+<footer>%s<br>%s<br>%s: <bdi>%s</bdi> · <a href="mailto:%s">%s</a></footer></body></html>""" % (
         L, t["dir"], e(title), e(desc), url(L, slug), alt, url(L, slug), e(title), e(desc), SITE, ld, CSS,
-        lg, home, t["home"], e(t["nav"][slug]), e(title), body, t["back"], foot, e(t["foot"]), t["updated"], UPDATED, EMAIL, EMAIL)
+        lg, home, t["home"], e(t["nav"][slug]), e(title), body, t["back"], foot, t["foot"], t["updated"], UPDATED, EMAIL, EMAIL)
 
 
 def main():
