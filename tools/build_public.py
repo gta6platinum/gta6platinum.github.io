@@ -14,7 +14,7 @@ rep('var DEFCHAP="2";','var DEFCHAP="";')
 s=s.replace('MOBT=["ch2","gmap","more","full"];','MOBT=["ch2","gmap","cards","full"];')
 rep('try{CHAP=localStorage.getItem("gta6chap")','try{CHAP=localStorage.getItem("gta6chap_pub")')
 rep('try{localStorage.setItem("gta6chap",CHAP)','try{localStorage.setItem("gta6chap_pub",CHAP)')
-rep("no email needed</a></footer>","no email needed</a><br>© 2026 Moe — GTA Guide to Platinum (our code, text & design). Videos © their creators. Official site: <a href=\"https://gta6platinum.com/\">gta6platinum.com</a></footer>")
+rep("no email needed</a></footer>","no email needed</a><br>© 2026 Moe — GTA Guide to Platinum (our code, text & design). Videos © their creators. Official site: <a href=\"https://gta6platinum.com/\">gta6platinum.com</a><br><a href=\"/premium/\" data-lp=\"premium\" style=\"color:#f2a93b;font-weight:700\">Platinum Pass</a> · <a href=\"/terms/\" data-lp=\"terms\">Terms & Conditions</a> · <a href=\"/privacy/\" data-lp=\"privacy\">Privacy Policy</a> · <a href=\"/refund/\" data-lp=\"refund\">Refund Policy</a> · <a href=\"/contact/\" data-lp=\"contact\">Contact & Complaints</a></footer>")
 DONATE=False  # donation button hidden (Nov 2026) — set True to bring it back
 if DONATE:
     d=open('tools/donate.html').read()
@@ -27,6 +27,7 @@ s=open('index.html').read()
 FT={"Map pins & the full checklist link to ":("دبابيس الخريطة والقائمة الكاملة مربوطة بموقع ","Los pines del mapa y la lista completa enlazan a "),
 " — go show them some love.":(" — ادعموهم بزيارة."," — pásate a darles apoyo."),
 "© 2026 Moe — GTA Guide to Platinum (our code, text & design). Videos © their creators. Official site: ":("© 2026 Moe — GTA Guide to Platinum (الكود والنصوص والتصميم لنا). الفيديوهات © لأصحابها. الموقع الرسمي: ","© 2026 Moe — GTA Guide to Platinum (nuestro código, textos y diseño). Videos © sus creadores. Sitio oficial: "),
+"Platinum Pass":("باقة البلاتينيوم","Platinum Pass"),"Terms & Conditions":("الشروط والأحكام","Términos y condiciones"),"Privacy Policy":("سياسة الخصوصية","Política de privacidad"),"Refund Policy":("سياسة الاسترجاع","Política de reembolso"),"Contact & Complaints":("التواصل والشكاوى","Contacto y reclamaciones"),
 ". Fan-made, not affiliated with Rockstar Games or GTABase.":(". دليل من صنع معجب، غير تابع لـ Rockstar Games ولا GTABase.",". Hecho por fans, sin relación con Rockstar Games ni GTABase.")}
 i=s.index('var DT=')+7;j=s.index(';\nfunction T(',i);DT=json.loads(s[i:j])
 for k,(a,e) in FT.items():
@@ -97,3 +98,7 @@ loader=('<script>(function(){var L="en";try{L=localStorage.getItem("gta6lang")||
         'var V=%s;if(V[L])document.write(\'<script src="/i18n/\'+L+\'.js?v=\'+V[L]+\'"><\\/script>\')})();</script>')%json.dumps(ver)
 s=s.replace('<head>','<head>'+loader,1)
 open('index.html','w').write(s)
+
+s=open('index.html').read();i=s.rindex('</body>');s=s[:i]+'<script>document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest&&ev.target.closest("a[data-lp]");if(!a)return;var L="en";try{L=(typeof LANG!=="undefined"&&LANG)||localStorage.getItem("gta6lang")||"en"}catch(e){}if(L==="ar"||L==="es")a.href="/"+L+"/"+a.getAttribute("data-lp")+"/"},true)</script>'+s[i:];open('index.html','w').write(s)
+# --- store + policy pages (en/ar/es), appended to sitemap after the guide nav is built ---
+subprocess.run([sys.executable,'tools/make_legal.py'],check=True,stdout=subprocess.DEVNULL)

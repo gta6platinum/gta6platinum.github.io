@@ -1,0 +1,336 @@
+#!/usr/bin/env python3
+"""Store + policy pages (Platinum Pass, Terms, Privacy, Refund, Contact) in English, Arabic and Spanish.
+English at /<slug>/, Arabic at /ar/<slug>/, Spanish at /es/<slug>/. Appends the URLs to sitemap.xml.
+Run from the repo root after make_seo.py (build_public.py does this).
+Edit SELLER_DOC when the freelance document number should be shown, and set PAY_OPEN=True when checkout is live.
+"""
+import os, html, datetime, json
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = "https://gta6platinum.com"
+EMAIL = "gta6platinum@gmail.com"
+PRICE_SAR = 5
+SELLER_DOC = ""      # e.g. "FL-123456789" once Moe confirms it may be shown
+PAY_OPEN = False     # True once Moyasar checkout is live
+UPDATED = "2026-12-09"
+e = lambda s: html.escape(str(s), quote=True)
+LANGS = ("en", "ar", "es")
+SLUGS = ("premium", "terms", "privacy", "refund", "contact")
+
+CSS = """*{box-sizing:border-box}body{margin:0;background:#121820;color:#e8edf2;font:16px/1.7 Overpass,"IBM Plex Sans Arabic",system-ui,-apple-system,Segoe UI,Tahoma,sans-serif}
+a{color:#f2a93b}header{background:#0f6b46;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header a{color:#fff;text-decoration:none;font-weight:700}
+header .lg a{font-weight:400;margin-inline-start:12px;opacity:.85}header .lg a[aria-current]{opacity:1;text-decoration:underline}
+main{max-width:820px;margin:0 auto;padding:22px 18px 60px}h1{font-size:30px;line-height:1.25;margin:8px 0 10px}
+h2{font-size:21px;margin:32px 0 8px;border-bottom:2px solid #f2a93b;padding-bottom:4px}h3{font-size:17px;margin:20px 0 4px}.lead{color:#b8c4cf;font-size:17px}
+ul,ol{padding-inline-start:22px}li{margin:6px 0}.muted{color:#8b98a5;font-size:14px}
+.price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;background:#1a2430;border:1px solid #2b3846;border-radius:12px;padding:16px 18px;margin:18px 0}
+.price b{font-size:34px;color:#fff}.price span{color:#b8c4cf}
+.buy{display:inline-block;background:#f2a93b;color:#121820;font-weight:800;padding:13px 22px;border-radius:8px;text-decoration:none;border:0;font-size:17px;cursor:pointer}
+.buy[aria-disabled=true]{background:#3a4654;color:#b8c4cf;cursor:not-allowed}
+.feat{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:center;background:#1a2430;border:1px solid #2b3846;border-radius:12px;padding:16px;margin:14px 0}
+.feat svg{width:100%;height:auto;border-radius:8px;display:block}.feat h3{margin:0 0 6px}.feat p{margin:0;color:#c9d3dc}
+@media(max-width:600px){.feat{grid-template-columns:1fr}}
+.pm{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.pm span{border:1px solid #2b3846;border-radius:6px;padding:3px 10px;font-size:14px;color:#c9d3dc;background:#16202a}
+footer{color:#8b98a5;font-size:13px;text-align:center;padding:22px 16px;border-top:1px solid #2b3846}footer a{margin:0 6px}"""
+
+T = {
+ "en": dict(
+  dir="ltr", home="Home", back="Back to the free guide", lang_name="English",
+  nav={"premium": "Platinum Pass", "terms": "Terms & Conditions", "privacy": "Privacy Policy", "refund": "Refund Policy", "contact": "Contact & Complaints"},
+  updated="Last updated", foot="Unofficial fan site — not affiliated with or endorsed by Rockstar Games or Take-Two Interactive.",
+  seller="GTA Guide to Platinum is run by Moe, a Saudi freelancer working under a Saudi freelance document (freelance.sa)",
+ ),
+ "ar": dict(
+  dir="rtl", home="الرئيسية", back="ارجع للدليل المجاني", lang_name="العربية",
+  nav={"premium": "باقة البلاتينيوم", "terms": "الشروط والأحكام", "privacy": "سياسة الخصوصية", "refund": "سياسة الاسترجاع", "contact": "التواصل والشكاوى"},
+  updated="آخر تحديث", foot="موقع معجبين غير رسمي، وغير تابع لـ Rockstar Games ولا Take-Two Interactive.",
+  seller="يدير موقع GTA Guide to Platinum محمد (Moe)، مستقل سعودي يعمل بوثيقة عمل حر سعودية (منصة العمل الحر freelance.sa)",
+ ),
+ "es": dict(
+  dir="ltr", home="Inicio", back="Volver a la guía gratuita", lang_name="Español",
+  nav={"premium": "Platinum Pass", "terms": "Términos y condiciones", "privacy": "Política de privacidad", "refund": "Política de reembolso", "contact": "Contacto y reclamaciones"},
+  updated="Última actualización", foot="Sitio de fans no oficial — sin relación con Rockstar Games ni Take-Two Interactive.",
+  seller="GTA Guide to Platinum lo gestiona Moe, un profesional independiente saudí con documento de trabajo autónomo de Arabia Saudí (freelance.sa)",
+ ),
+}
+
+# --- simple illustrations for the three features (no game art) ---
+def svg_next(L):
+    t = {"en": ("Next up", "Finish before chapter ends", "Missable: magazine", "Side mission nearby"),
+         "ar": ("خطوتك الجاية", "خلّصها قبل نهاية الفصل", "تفوتك: مجلة", "مهمة جانبية قريبة"),
+         "es": ("Siguiente", "Antes de que acabe el capítulo", "Perdible: revista", "Misión secundaria cerca")}[L]
+    rtl = L == "ar"; x = 186 if rtl else 14; anc = "end" if rtl else "start"
+    rows = "".join('<rect x="10" y="%d" width="180" height="26" rx="6" fill="%s"/><text x="%d" y="%d" font-size="11" fill="#fff" text-anchor="%s">%s</text>' % (
+        40 + i * 32, c, x, 57 + i * 32, anc, e(s)) for i, (s, c) in enumerate(zip(t[1:], ("#b3402a", "#7a3fb0", "#1f6f8b"))))
+    return ('<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg" style="direction:ltr" role="img" aria-label="%s"><rect width="200" height="140" fill="#0e1520"/>'
+            '<text x="%d" y="26" font-size="15" font-weight="700" fill="#f2a93b" text-anchor="%s">%s</text>%s</svg>') % (e(t[0]), x, anc, e(t[0]), rows)
+
+def svg_pins(L):
+    t = {"en": "My note", "ar": "ملاحظتي", "es": "Mi nota"}[L]
+    return ('<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg" style="direction:ltr" role="img" aria-label="map"><rect width="200" height="140" fill="#123b4a"/>'
+            '<path d="M0 95 C40 80 60 110 100 92 S160 70 200 88 V140 H0Z" fill="#1d5a3c"/><path d="M30 0 L60 60 L45 140" stroke="#2d6f86" stroke-width="6" fill="none"/>'
+            '<g fill="#f2a93b"><circle cx="70" cy="50" r="7"/><path d="M63 52 L70 66 L77 52Z"/></g><g fill="#ff4fa3"><circle cx="140" cy="78" r="7"/><path d="M133 80 L140 94 L147 80Z"/></g>'
+            '<rect x="96" y="18" width="88" height="34" rx="6" fill="#fff"/><text x="140" y="40" font-size="12" fill="#121820" text-anchor="middle">%s</text></svg>') % e(t)
+
+def svg_stats(L):
+    t = {"en": ("Platinum", "~14 h left"), "ar": ("البلاتينيوم", "باقي ~14 ساعة"), "es": ("Platino", "~14 h restantes")}[L]
+    bars = "".join('<rect x="%d" y="%d" width="18" height="%d" rx="3" fill="%s"/>' % (110 + i * 22, 120 - h, h, "#f2a93b" if i == 3 else "#3d8bfd") for i, h in enumerate((40, 62, 78, 96)))
+    return ('<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg" style="direction:ltr" role="img" aria-label="stats"><rect width="200" height="140" fill="#0e1520"/>'
+            '<circle cx="52" cy="70" r="36" fill="none" stroke="#2b3846" stroke-width="10"/><circle cx="52" cy="70" r="36" fill="none" stroke="#f2a93b" stroke-width="10" stroke-dasharray="163 226" transform="rotate(-90 52 70)"/>'
+            '<text x="52" y="76" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">72%%</text><text x="52" y="128" font-size="11" fill="#b8c4cf" text-anchor="middle">%s</text>'
+            '%s<text x="155" y="18" font-size="11" fill="#b8c4cf" text-anchor="middle">%s</text></svg>') % (e(t[0]), bars, e(t[1]))
+
+FEATS = {
+ "en": [("What to do next", "Based on your chapter and what you've ticked, it shows the next things to do — and warns you about anything that becomes missable before the chapter ends.", svg_next),
+        ("Your own map pins & notes", "Drop your own pins on the map and attach notes (\"car parked here\", \"come back after Chapter 4\"). They're saved with your progress.", svg_pins),
+        ("Progress stats & time to Platinum", "See how far you are in every category, what's left for 100% and the Platinum, and an estimate of the time remaining.", svg_stats)],
+ "ar": [("وش تسوي بعدين", "حسب فصلك واللي علّمت عليه، يطلع لك الخطوات الجاية بالترتيب، وينبّهك على أي شي ممكن يفوتك قبل ما يخلص الفصل.", svg_next),
+        ("دبابيسك وملاحظاتك على الخريطة", "حط دبابيسك الخاصة على الخريطة واكتب عليها ملاحظات (\"سيارتي هنا\"، \"ارجع بعد الفصل 4\")، وتنحفظ مع تقدّمك.", svg_pins),
+        ("إحصائيات تقدّمك والوقت للبلاتينيوم", "تشوف وين وصلت في كل قسم، ووش باقي لك للـ 100% وللبلاتينيوم، وتقدير للوقت الباقي.", svg_stats)],
+ "es": [("Qué hacer después", "Según tu capítulo y lo que has marcado, te muestra los siguientes pasos y te avisa de todo lo que se vuelve perdible antes de que acabe el capítulo.", svg_next),
+        ("Tus propios pines y notas en el mapa", "Pon tus propios pines en el mapa con notas (\"coche aparcado aquí\", \"volver tras el capítulo 4\"). Se guardan con tu progreso.", svg_pins),
+        ("Estadísticas y tiempo hasta el Platino", "Mira cuánto llevas en cada categoría, lo que te falta para el 100 % y el Platino, y una estimación del tiempo restante.", svg_stats)],
+}
+
+METHODS = ["mada", "Apple Pay", "STC Pay", "Visa", "Mastercard"]
+
+def premium(L):
+    f = "".join('<div class="feat">%s<div><h3>%s</h3><p>%s</p></div></div>' % (fn(L), e(h), e(p)) for h, p, fn in FEATS[L])
+    pm = '<div class="pm">' + "".join("<span>%s</span>" % m for m in METHODS) + "</div>"
+    btn = ('<a class="buy" href="/#premium">%s</a>' if PAY_OPEN else '<span class="buy" aria-disabled="true">%s</span>')
+    if L == "en":
+        return ("Platinum Pass — extra tools for the GTA 6 guide",
+                "One small payment unlocks three extra tools in the GTA Guide to Platinum checklist. The guide itself stays 100% free.",
+                '<p class="lead">The full checklist, map and every guide stay free for everyone. Platinum Pass adds three tools on top, and supports the site.</p>'
+                '<h2>What you get</h2>' + f +
+                '<div class="price"><b>%d SAR</b><span>one-time payment · lifetime access · no subscription</span></div>' % PRICE_SAR +
+                (btn % ("Get Platinum Pass" if PAY_OPEN else "Payments open soon")) +
+                '<p class="muted">Price is the final price in Saudi riyals. Paid securely through a licensed Saudi payment gateway. Accepted:</p>' + pm +
+                '<h2>How it works</h2><ol><li>Tap the button and pay on the secure payment page.</li><li>The tools unlock right away on that device, and you get an activation code by email.</li>'
+                '<li>Use the code to unlock the same tools on up to 3 of your devices or browsers.</li></ol>'
+                '<h2>Good to know</h2><ul><li>It\'s a digital product — nothing is shipped.</li><li>Your progress is still saved on your device; the Pass doesn\'t need an account.</li>'
+                '<li>Problem with a payment or activation? See the <a href="/refund/">Refund Policy</a> or <a href="/contact/">contact us</a>.</li></ul>')
+    if L == "ar":
+        return ("باقة البلاتينيوم — أدوات إضافية لدليل GTA 6",
+                "دفعة وحدة صغيرة تفتح لك ثلاث أدوات إضافية في قائمة GTA Guide to Platinum. الدليل نفسه يبقى مجاني 100%.",
+                '<p class="lead">القائمة الكاملة والخريطة وكل الأدلة تبقى مجانية للكل. باقة البلاتينيوم تضيف ثلاث أدوات فوقها، وتدعم الموقع.</p>'
+                '<h2>وش تاخذ</h2>' + f +
+                '<div class="price"><b>%d ريال</b><span>دفعة وحدة · مدى الحياة · بدون اشتراك</span></div>' % PRICE_SAR +
+                (btn % ("اشترِ باقة البلاتينيوم" if PAY_OPEN else "الدفع يفتح قريبًا")) +
+                '<p class="muted">السعر نهائي بالريال السعودي. الدفع آمن عن طريق بوابة دفع سعودية مرخّصة. طرق الدفع:</p>' + pm +
+                '<h2>كيف تشتغل</h2><ol><li>اضغط الزر وادفع في صفحة الدفع الآمنة.</li><li>الأدوات تنفتح لك على طول في نفس الجهاز، ويوصلك كود تفعيل على إيميلك.</li>'
+                '<li>استخدم الكود وافتح نفس الأدوات على 3 أجهزة أو متصفحات لك بالكثير.</li></ol>'
+                '<h2>معلومات تهمك</h2><ul><li>منتج رقمي، ما فيه شي ينشحن.</li><li>تقدّمك يبقى محفوظ على جهازك، والباقة ما تحتاج حساب.</li>'
+                '<li>عندك مشكلة في الدفع أو التفعيل؟ شوف <a href="/ar/refund/">سياسة الاسترجاع</a> أو <a href="/ar/contact/">تواصل معنا</a>.</li></ul>')
+    return ("Platinum Pass — herramientas extra para la guía de GTA 6",
+            "Un pequeño pago único desbloquea tres herramientas extra en la lista de GTA Guide to Platinum. La guía sigue siendo 100 % gratis.",
+            '<p class="lead">La lista completa, el mapa y todas las guías siguen gratis para todos. Platinum Pass añade tres herramientas y apoya el sitio.</p>'
+            '<h2>Qué incluye</h2>' + f +
+            '<div class="price"><b>%d SAR</b><span>pago único · acceso de por vida · sin suscripción</span></div>' % PRICE_SAR +
+            (btn % ("Conseguir Platinum Pass" if PAY_OPEN else "Pagos disponibles pronto")) +
+            '<p class="muted">El precio es final, en riales saudíes. Pago seguro a través de una pasarela de pago saudí autorizada. Aceptamos:</p>' + pm +
+            '<h2>Cómo funciona</h2><ol><li>Pulsa el botón y paga en la página de pago segura.</li><li>Las herramientas se desbloquean al momento en ese dispositivo y recibes un código de activación por correo.</li>'
+            '<li>Usa el código para desbloquearlas en hasta 3 de tus dispositivos o navegadores.</li></ol>'
+            '<h2>A tener en cuenta</h2><ul><li>Es un producto digital; no se envía nada.</li><li>Tu progreso se sigue guardando en tu dispositivo; el Pass no necesita cuenta.</li>'
+            '<li>¿Problema con un pago o la activación? Mira la <a href="/es/refund/">Política de reembolso</a> o <a href="/es/contact/">contáctanos</a>.</li></ul>')
+
+
+def seller(L):
+    s = T[L]["seller"]
+    if SELLER_DOC:
+        s += {"en": ", document no. %s", "ar": "، رقم الوثيقة %s", "es": ", documento n.º %s"}[L] % SELLER_DOC
+    return s + "."
+
+
+def terms(L):
+    S = seller(L)
+    if L == "en":
+        return ("Terms & Conditions", "The terms for using gta6platinum.com and buying Platinum Pass.",
+            "<p>%s By using gta6platinum.com you agree to these terms.</p>" % e(S) +
+            "<h2>1. The free guide</h2><p>The guide, checklist, map and location pages are free. They are made from player guides and our own research and may contain mistakes or missing items. Use them at your own judgement; we are not responsible for lost progress, missed collectibles or trophies in your game.</p>"
+            "<h2>2. Unofficial fan site</h2><p>This site is not affiliated with or endorsed by Rockstar Games or Take-Two Interactive. Grand Theft Auto and GTA are their trademarks. Map data and photos are credited to their sources.</p>"
+            "<h2>3. Platinum Pass</h2><ul><li>Platinum Pass is a one-time digital purchase (%d SAR) that unlocks extra tools on this site. There is no subscription and no automatic renewal.</li>"
+            "<li>The price shown is the final price you pay. Payment is processed by a licensed Saudi payment gateway; we never see or store your card details.</li>"
+            "<li>The Pass is a personal licence for up to 3 of your devices or browsers. It may not be resold or shared publicly.</li>"
+            "<li>Access is delivered instantly after a successful payment, plus an activation code by email.</li>"
+            "<li>We keep the purchased tools available for as long as the site operates. If we ever shut the site down within 12 months of your purchase, we will refund you.</li></ul>" % PRICE_SAR +
+            "<h2>4. Refunds</h2><p>See the <a href=\"/refund/\">Refund Policy</a>.</p>"
+            "<h2>5. Acceptable use</h2><p>Don't try to break, overload or bypass the site's payments or protections, and don't submit spam or harmful content through the suggestion form.</p>"
+            "<h2>6. Changes</h2><p>We may update these terms. The date at the bottom shows the latest version. Changes never remove features you already paid for without a refund.</p>"
+            "<h2>7. Law</h2><p>These terms are governed by the laws of the Kingdom of Saudi Arabia.</p>"
+            "<h2>8. Contact</h2><p><a href=\"mailto:%s\">%s</a> — see <a href=\"/contact/\">Contact & Complaints</a>.</p>" % (EMAIL, EMAIL))
+    if L == "ar":
+        return ("الشروط والأحكام", "شروط استخدام gta6platinum.com وشراء باقة البلاتينيوم.",
+            "<p>%s باستخدامك gta6platinum.com أنت توافق على هذه الشروط.</p>" % e(S) +
+            "<h2>1. الدليل المجاني</h2><p>الدليل والقائمة والخريطة وصفحات الأماكن مجانية. نجمعها من أدلة اللاعبين وبحثنا الخاص، وممكن يكون فيها أخطاء أو أشياء ناقصة. استخدمها على مسؤوليتك، وما نتحمل مسؤولية أي تقدّم ضايع أو مقتنيات أو تروفيات فاتتك في لعبتك.</p>"
+            "<h2>2. موقع معجبين غير رسمي</h2><p>الموقع غير تابع لـ Rockstar Games ولا Take-Two Interactive ولا معتمد منهم. Grand Theft Auto وGTA علامات تجارية لهم. بيانات الخريطة والصور منسوبة لمصادرها.</p>"
+            "<h2>3. باقة البلاتينيوم</h2><ul><li>باقة البلاتينيوم شراء رقمي بدفعة وحدة (%d ريال) يفتح أدوات إضافية في الموقع. ما فيها اشتراك ولا تجديد تلقائي.</li>"
+            "<li>السعر المعروض هو السعر النهائي اللي تدفعه. الدفع يتم عن طريق بوابة دفع سعودية مرخّصة، واحنا ما نشوف ولا نحفظ بيانات بطاقتك.</li>"
+            "<li>الباقة ترخيص شخصي لـ 3 أجهزة أو متصفحات لك بالكثير، وما يجوز إعادة بيعها أو نشرها للعامة.</li>"
+            "<li>تنفتح لك الباقة على طول بعد نجاح الدفع، ويوصلك كود تفعيل على الإيميل.</li>"
+            "<li>الأدوات المشتراة تبقى متاحة طول ما الموقع شغّال. ولو قفلنا الموقع خلال 12 شهر من شرائك، نرجّع لك فلوسك.</li></ul>" % PRICE_SAR +
+            "<h2>4. الاسترجاع</h2><p>شوف <a href=\"/ar/refund/\">سياسة الاسترجاع</a>.</p>"
+            "<h2>5. الاستخدام المقبول</h2><p>لا تحاول تخرّب الموقع أو تضغط عليه أو تتجاوز الدفع أو الحماية، ولا ترسل رسائل مزعجة أو محتوى ضار من نموذج الاقتراحات.</p>"
+            "<h2>6. التعديلات</h2><p>ممكن نحدّث هذه الشروط، والتاريخ تحت يوضح آخر نسخة. وأي تعديل ما يشيل ميزة دفعت عليها بدون ما نرجّع لك فلوسك.</p>"
+            "<h2>7. النظام المطبّق</h2><p>تخضع هذه الشروط لأنظمة المملكة العربية السعودية.</p>"
+            "<h2>8. التواصل</h2><p><a href=\"mailto:%s\">%s</a> — شوف <a href=\"/ar/contact/\">التواصل والشكاوى</a>.</p>" % (EMAIL, EMAIL))
+    return ("Términos y condiciones", "Los términos para usar gta6platinum.com y comprar Platinum Pass.",
+        "<p>%s Al usar gta6platinum.com aceptas estos términos.</p>" % e(S) +
+        "<h2>1. La guía gratuita</h2><p>La guía, la lista, el mapa y las páginas de ubicaciones son gratis. Se basan en guías de jugadores y en nuestra propia investigación y pueden contener errores u omisiones. Úsalas bajo tu criterio; no somos responsables de progreso perdido ni de coleccionables o trofeos perdidos en tu partida.</p>"
+        "<h2>2. Sitio de fans no oficial</h2><p>Este sitio no está afiliado ni respaldado por Rockstar Games ni Take-Two Interactive. Grand Theft Auto y GTA son marcas suyas. Los datos del mapa y las fotos se atribuyen a sus fuentes.</p>"
+        "<h2>3. Platinum Pass</h2><ul><li>Platinum Pass es una compra digital única (%d SAR) que desbloquea herramientas extra en este sitio. Sin suscripción ni renovación automática.</li>"
+        "<li>El precio mostrado es el precio final. El pago lo procesa una pasarela de pago saudí autorizada; nunca vemos ni guardamos los datos de tu tarjeta.</li>"
+        "<li>El Pass es una licencia personal para hasta 3 de tus dispositivos o navegadores. No se puede revender ni compartir públicamente.</li>"
+        "<li>El acceso se entrega al instante tras un pago correcto, junto con un código de activación por correo.</li>"
+        "<li>Mantenemos las herramientas compradas mientras el sitio funcione. Si cerráramos el sitio en los 12 meses siguientes a tu compra, te reembolsaremos.</li></ul>" % PRICE_SAR +
+        "<h2>4. Reembolsos</h2><p>Consulta la <a href=\"/es/refund/\">Política de reembolso</a>.</p>"
+        "<h2>5. Uso aceptable</h2><p>No intentes romper, sobrecargar ni saltarte los pagos o protecciones del sitio, ni envíes spam o contenido dañino por el formulario de sugerencias.</p>"
+        "<h2>6. Cambios</h2><p>Podemos actualizar estos términos; la fecha de abajo indica la última versión. Los cambios nunca eliminan funciones que ya pagaste sin reembolso.</p>"
+        "<h2>7. Ley aplicable</h2><p>Estos términos se rigen por las leyes del Reino de Arabia Saudí.</p>"
+        "<h2>8. Contacto</h2><p><a href=\"mailto:%s\">%s</a> — ver <a href=\"/es/contact/\">Contacto y reclamaciones</a>.</p>" % (EMAIL, EMAIL))
+
+
+def privacy(L):
+    if L == "en":
+        return ("Privacy Policy", "What gta6platinum.com stores about you, and what it doesn't.",
+            "<p>%s We collect as little as possible.</p>" % e(seller(L)) +
+            "<h2>What stays on your device</h2><p>Your checklist progress, language and chapter are saved in your browser's local storage. They are not sent to us. Clearing your browser data removes them.</p>"
+            "<h2>What we receive</h2><ul><li><b>Suggestions:</b> if you use the \"Tell us\" form, we receive the text and link you type. Don't include personal details.</li>"
+            "<li><b>Platinum Pass purchases:</b> your email address, the payment reference, the amount and date, and your activation status (including how many devices are activated). We use this only to deliver and restore your Pass, handle refunds and meet legal record-keeping.</li>"
+            "<li><b>Card details:</b> entered only on the licensed payment gateway's page (PCI DSS). We never see or store card numbers.</li></ul>"
+            "<h2>Services we use</h2><p>The site is hosted on GitHub Pages and uses Google Fonts, so those services may see your IP address when you load a page. Payments go through a licensed Saudi payment gateway. Links to Discord, YouTube or other sites follow their own policies.</p>"
+            "<h2>No ads, no tracking</h2><p>We don't run ads, analytics trackers or advertising cookies, and we never sell your data.</p>"
+            "<h2>How long we keep it</h2><p>Purchase records are kept for as long as the law requires for financial records; suggestions are deleted once handled.</p>"
+            "<h2>Your rights</h2><p>Under Saudi Arabia's Personal Data Protection Law you can ask what we hold about you, ask us to correct it, or ask us to delete it (except records we must keep by law). Email <a href=\"mailto:%s\">%s</a>.</p>" % (EMAIL, EMAIL))
+    if L == "ar":
+        return ("سياسة الخصوصية", "وش يحفظ gta6platinum.com عنك، ووش ما يحفظ.",
+            "<p>%s نجمع أقل قدر ممكن من البيانات.</p>" % e(seller(L)) +
+            "<h2>اللي يبقى على جهازك</h2><p>تقدّمك في القائمة ولغتك وفصلك تنحفظ في متصفحك (التخزين المحلي)، وما تنرسل لنا. إذا مسحت بيانات المتصفح تنمسح.</p>"
+            "<h2>اللي يوصلنا</h2><ul><li><b>الاقتراحات:</b> إذا استخدمت نموذج «قول لنا»، يوصلنا النص والرابط اللي تكتبه. لا تكتب فيه معلومات شخصية.</li>"
+            "<li><b>شراء باقة البلاتينيوم:</b> إيميلك، ورقم عملية الدفع، والمبلغ والتاريخ، وحالة التفعيل (وكم جهاز مفعّل). نستخدمها بس عشان نسلّمك الباقة ونرجّعها لك، ونعالج الاسترجاع، ونحفظ السجلات اللي يطلبها النظام.</li>"
+            "<li><b>بيانات البطاقة:</b> تدخلها بس في صفحة بوابة الدفع المرخّصة (معيار PCI DSS)، واحنا ما نشوف ولا نحفظ أرقام البطاقات.</li></ul>"
+            "<h2>الخدمات اللي نستخدمها</h2><p>الموقع مستضاف على GitHub Pages ويستخدم خطوط Google، فممكن هذه الخدمات تشوف عنوان IP حقك لما تفتح الصفحة. والدفع يتم عن طريق بوابة دفع سعودية مرخّصة. والروابط لديسكورد أو يوتيوب أو غيرها تخضع لسياساتهم.</p>"
+            "<h2>بدون إعلانات ولا تتبّع</h2><p>ما نشغّل إعلانات ولا أدوات تتبّع ولا ملفات تعريف إعلانية، وما نبيع بياناتك أبدًا.</p>"
+            "<h2>مدة الحفظ</h2><p>سجلات الشراء تنحفظ المدة اللي يطلبها النظام للسجلات المالية، والاقتراحات تنحذف بعد ما نتعامل معها.</p>"
+            "<h2>حقوقك</h2><p>حسب نظام حماية البيانات الشخصية في المملكة، تقدر تطلب تعرف وش نحفظ عنك، أو تصحيحه، أو حذفه (إلا السجلات اللي النظام يلزمنا نحفظها). راسلنا على <a href=\"mailto:%s\">%s</a>.</p>" % (EMAIL, EMAIL))
+    return ("Política de privacidad", "Qué guarda gta6platinum.com sobre ti y qué no.",
+        "<p>%s Recogemos lo mínimo posible.</p>" % e(seller(L)) +
+        "<h2>Lo que se queda en tu dispositivo</h2><p>Tu progreso, idioma y capítulo se guardan en el almacenamiento local de tu navegador. No nos llegan. Si borras los datos del navegador, se eliminan.</p>"
+        "<h2>Lo que recibimos</h2><ul><li><b>Sugerencias:</b> si usas el formulario, recibimos el texto y el enlace que escribas. No incluyas datos personales.</li>"
+        "<li><b>Compras de Platinum Pass:</b> tu correo, la referencia del pago, el importe y la fecha, y el estado de activación (incluido cuántos dispositivos). Solo lo usamos para entregar y restaurar tu Pass, gestionar reembolsos y cumplir la obligación legal de conservar registros.</li>"
+        "<li><b>Datos de tarjeta:</b> solo se introducen en la página de la pasarela de pago autorizada (PCI DSS). Nunca vemos ni guardamos números de tarjeta.</li></ul>"
+        "<h2>Servicios que usamos</h2><p>El sitio está alojado en GitHub Pages y usa Google Fonts, por lo que esos servicios pueden ver tu dirección IP al cargar una página. Los pagos pasan por una pasarela de pago saudí autorizada. Los enlaces a Discord, YouTube u otros sitios siguen sus propias políticas.</p>"
+        "<h2>Sin anuncios ni rastreo</h2><p>No usamos anuncios, rastreadores de analítica ni cookies publicitarias, y nunca vendemos tus datos.</p>"
+        "<h2>Cuánto tiempo</h2><p>Los registros de compra se guardan el tiempo que exige la ley para registros financieros; las sugerencias se borran una vez gestionadas.</p>"
+        "<h2>Tus derechos</h2><p>Según la Ley de Protección de Datos Personales de Arabia Saudí puedes pedir saber qué datos tenemos, corregirlos o borrarlos (salvo los registros que la ley nos obliga a conservar). Escribe a <a href=\"mailto:%s\">%s</a>.</p>" % (EMAIL, EMAIL))
+
+
+def refund(L):
+    if L == "en":
+        return ("Refund Policy", "When and how you can get your Platinum Pass payment back.",
+            "<p>Platinum Pass is a digital product that is delivered instantly, so refunds work a little differently from physical goods.</p>"
+            "<h2>You get a full refund if, within 7 days of purchase:</h2><ul><li>the Pass did not unlock and we can't fix it within 3 business days of your message;</li>"
+            "<li>you were charged twice or charged the wrong amount (duplicate charges are always refunded);</li><li>the tools don't work as described on the <a href=\"/premium/\">Platinum Pass page</a> and we can't fix it.</li></ul>"
+            "<h2>When we can't refund</h2><p>Once the Pass has been activated and the tools work as described, we don't refund simple change-of-mind, because the digital content was delivered in full at the moment of purchase. You agree to this at checkout.</p>"
+            "<h2>How to ask</h2><ol><li>Email <a href=\"mailto:%s\">%s</a> with the email you paid with and the payment reference (it's in your receipt).</li>"
+            "<li>We reply within 2 business days.</li><li>Approved refunds go back to the original payment method. The bank then takes about 1–3 business days for mada and 7–14 business days for credit cards.</li></ol>"
+            "<p>When a refund is made, the Pass is deactivated on all devices.</p>" % (EMAIL, EMAIL))
+    if L == "ar":
+        return ("سياسة الاسترجاع", "متى وكيف تسترجع مبلغ باقة البلاتينيوم.",
+            "<p>باقة البلاتينيوم منتج رقمي يوصلك على طول، فالاسترجاع فيه يختلف شوي عن المنتجات اللي تنشحن.</p>"
+            "<h2>تسترجع المبلغ كامل إذا خلال 7 أيام من الشراء:</h2><ul><li>الباقة ما انفتحت، وما قدرنا نحلها خلال 3 أيام عمل من رسالتك؛</li>"
+            "<li>انخصم منك مرتين أو مبلغ غلط (الخصم المكرر يرجع دائمًا)؛</li><li>الأدوات ما تشتغل مثل الموصوف في <a href=\"/ar/premium/\">صفحة باقة البلاتينيوم</a> وما قدرنا نصلحها.</li></ul>"
+            "<h2>متى ما نقدر نرجّع</h2><p>إذا انفعّلت الباقة والأدوات تشتغل مثل الموصوف، ما نرجّع المبلغ لمجرد تغيير الرأي، لأن المحتوى الرقمي وصلك كامل لحظة الشراء. وتوافق على هذا في صفحة الدفع.</p>"
+            "<h2>كيف تطلب</h2><ol><li>راسلنا على <a href=\"mailto:%s\">%s</a> بالإيميل اللي دفعت فيه ورقم عملية الدفع (موجود في الإيصال).</li>"
+            "<li>نرد عليك خلال يومين عمل.</li><li>المبلغ يرجع لنفس طريقة الدفع. بعدها البنك ياخذ تقريبًا من 1 إلى 3 أيام عمل لمدى، ومن 7 إلى 14 يوم عمل للبطاقات الائتمانية.</li></ol>"
+            "<p>لما يتم الاسترجاع، تنلغي الباقة من كل الأجهزة.</p>" % (EMAIL, EMAIL))
+    return ("Política de reembolso", "Cuándo y cómo recuperar el pago de Platinum Pass.",
+        "<p>Platinum Pass es un producto digital que se entrega al instante, así que los reembolsos funcionan algo distinto que con productos físicos.</p>"
+        "<h2>Reembolso completo si, en los 7 días siguientes a la compra:</h2><ul><li>el Pass no se desbloqueó y no podemos arreglarlo en 3 días hábiles desde tu mensaje;</li>"
+        "<li>se te cobró dos veces o un importe incorrecto (los cobros duplicados siempre se reembolsan);</li><li>las herramientas no funcionan como se describe en la <a href=\"/es/premium/\">página de Platinum Pass</a> y no podemos arreglarlo.</li></ul>"
+        "<h2>Cuándo no hay reembolso</h2><p>Si el Pass se activó y las herramientas funcionan como se describe, no reembolsamos por simple cambio de opinión, porque el contenido digital se entregó por completo en el momento de la compra. Lo aceptas al pagar.</p>"
+        "<h2>Cómo pedirlo</h2><ol><li>Escribe a <a href=\"mailto:%s\">%s</a> con el correo con el que pagaste y la referencia del pago (está en tu recibo).</li>"
+        "<li>Respondemos en 2 días hábiles.</li><li>Los reembolsos aprobados vuelven al método de pago original. Después, el banco tarda unos 1–3 días hábiles con mada y 7–14 días hábiles con tarjetas de crédito.</li></ol>"
+        "<p>Al hacer el reembolso, el Pass se desactiva en todos los dispositivos.</p>" % (EMAIL, EMAIL))
+
+
+def contact(L):
+    if L == "en":
+        return ("Contact & Complaints", "How to reach GTA Guide to Platinum for questions, payment problems, complaints and suggestions.",
+            "<p>%s</p>" % e(seller(L)) +
+            "<h2>Email</h2><p><a href=\"mailto:%s\">%s</a> — for questions, Platinum Pass problems, refunds and complaints. We reply within 2 business days.</p>" % (EMAIL, EMAIL) +
+            "<h2>Complaints and suggestions</h2><ul><li>Send your complaint by email with as much detail as you can (and your payment reference if it's about a purchase). We confirm we received it and reply within 2 business days.</li>"
+            "<li>Found a wrong location or something missing in the guide? Use the \"Tell us\" button at the bottom of the <a href=\"/\">checklist</a> — no email needed.</li>"
+            "<li>Community and quick questions: <a href=\"https://discord.gg/abvaz7gcze\" rel=\"noopener\">our Discord</a>.</li></ul>"
+            "<h2>If you're not satisfied</h2><p>Customers in Saudi Arabia can also contact the Ministry of Commerce (call 1900 or use its official complaints app).</p>")
+    if L == "ar":
+        return ("التواصل والشكاوى", "كيف تتواصل مع GTA Guide to Platinum للأسئلة ومشاكل الدفع والشكاوى والاقتراحات.",
+            "<p>%s</p>" % e(seller(L)) +
+            "<h2>الإيميل</h2><p><a href=\"mailto:%s\">%s</a> — للأسئلة ومشاكل باقة البلاتينيوم والاسترجاع والشكاوى. نرد خلال يومين عمل.</p>" % (EMAIL, EMAIL) +
+            "<h2>الشكاوى والاقتراحات</h2><ul><li>أرسل شكواك على الإيميل بأكبر قدر من التفاصيل (ورقم عملية الدفع إذا كانت عن شراء). نأكد لك استلامها ونرد خلال يومين عمل.</li>"
+            "<li>لقيت مكان غلط أو شي ناقص في الدليل؟ استخدم زر «قول لنا» تحت في <a href=\"/\">القائمة</a>، بدون إيميل.</li>"
+            "<li>للمجتمع والأسئلة السريعة: <a href=\"https://discord.gg/abvaz7gcze\" rel=\"noopener\">سيرفرنا في ديسكورد</a>.</li></ul>"
+            "<h2>إذا ما رضيت بالحل</h2><p>تقدر كعميل في السعودية تتواصل بعد مع وزارة التجارة (اتصل على 1900 أو استخدم تطبيق البلاغات الرسمي حقهم).</p>")
+    return ("Contacto y reclamaciones", "Cómo contactar con GTA Guide to Platinum para preguntas, problemas de pago, reclamaciones y sugerencias.",
+        "<p>%s</p>" % e(seller(L)) +
+        "<h2>Correo</h2><p><a href=\"mailto:%s\">%s</a> — para preguntas, problemas con Platinum Pass, reembolsos y reclamaciones. Respondemos en 2 días hábiles.</p>" % (EMAIL, EMAIL) +
+        "<h2>Reclamaciones y sugerencias</h2><ul><li>Envía tu reclamación por correo con todos los detalles posibles (y la referencia del pago si es sobre una compra). Confirmamos la recepción y respondemos en 2 días hábiles.</li>"
+        "<li>¿Una ubicación incorrecta o algo que falta en la guía? Usa el botón \"Cuéntanos\" al final de la <a href=\"/\">lista</a>, sin correo.</li>"
+        "<li>Comunidad y preguntas rápidas: <a href=\"https://discord.gg/abvaz7gcze\" rel=\"noopener\">nuestro Discord</a>.</li></ul>"
+        "<h2>Si no quedas satisfecho</h2><p>Los clientes en Arabia Saudí también pueden contactar con el Ministerio de Comercio (llamando al 1900 o con su app oficial de reclamaciones).</p>")
+
+
+PAGES = {"premium": premium, "terms": terms, "privacy": privacy, "refund": refund, "contact": contact}
+
+
+def url(L, slug):
+    return "%s/%s%s/" % (SITE, "" if L == "en" else L + "/", slug)
+
+
+def path(L, slug):
+    return "/%s%s/" % ("" if L == "en" else L + "/", slug)
+
+
+def render(L, slug):
+    t = T[L]
+    title, desc, body = PAGES[slug](L)
+    alt = "".join('<link rel="alternate" hreflang="%s" href="%s">' % (x, url(x, slug)) for x in LANGS) + '<link rel="alternate" hreflang="x-default" href="%s">' % url("en", slug)
+    lg = "".join('<a href="%s" hreflang="%s" lang="%s"%s>%s</a>' % (path(x, slug), x, x, ' aria-current="page"' if x == L else "", T[x]["lang_name"]) for x in LANGS)
+    foot = " · ".join('<a href="%s">%s</a>' % (path(L, s), e(t["nav"][s])) for s in SLUGS)
+    ld = ""
+    if slug == "premium":
+        ld = '<script type="application/ld+json">%s</script>' % json.dumps({
+            "@context": "https://schema.org", "@type": "Product", "name": "Platinum Pass — GTA Guide to Platinum", "description": desc,
+            "offers": {"@type": "Offer", "price": str(PRICE_SAR), "priceCurrency": "SAR", "url": url(L, slug),
+                       "availability": "https://schema.org/%s" % ("InStock" if PAY_OPEN else "PreOrder")}}, ensure_ascii=False)
+    home = "/" if L == "en" else "/%s/guides/" % L if L == "ar" else "/"
+    return """<!DOCTYPE html><html lang="%s" dir="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%s | GTA Guide to Platinum</title><meta name="description" content="%s"><link rel="canonical" href="%s">%s
+<meta property="og:type" content="website"><meta property="og:url" content="%s"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:image" content="%s/og.jpg"><meta property="og:site_name" content="GTA Guide to Platinum">
+<link rel="icon" type="image/png" href="/favicon.png">%s<style>%s</style></head><body>
+<header><a href="/">GTA Guide to Platinum</a><span class="lg">%s</span></header><main><p style="font-size:14px;margin:0"><a href="%s">%s</a> › %s</p><h1>%s</h1>%s
+<p style="margin-top:36px"><a href="/">%s</a></p></main>
+<footer>%s<br>%s<br>%s: %s · <a href="mailto:%s">%s</a></footer></body></html>""" % (
+        L, t["dir"], e(title), e(desc), url(L, slug), alt, url(L, slug), e(title), e(desc), SITE, ld, CSS,
+        lg, home, t["home"], e(t["nav"][slug]), e(title), body, t["back"], foot, e(t["foot"]), t["updated"], UPDATED, EMAIL, EMAIL)
+
+
+def main():
+    urls = []
+    for L in LANGS:
+        for slug in SLUGS:
+            d = os.path.join(ROOT, slug) if L == "en" else os.path.join(ROOT, L, slug)
+            os.makedirs(d, exist_ok=True)
+            open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(render(L, slug))
+            urls.append(url(L, slug))
+    sm = os.path.join(ROOT, "sitemap.xml")
+    s = open(sm, encoding="utf-8").read()
+    today = datetime.date.today().isoformat()
+    add = "".join("<url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (u, today) for u in urls if "<loc>%s</loc>" % u not in s)
+    s = s.replace("</urlset>", add + "</urlset>")
+    open(sm, "w", encoding="utf-8").write(s)
+    print("legal pages:", len(urls))
+
+
+if __name__ == "__main__":
+    main()
