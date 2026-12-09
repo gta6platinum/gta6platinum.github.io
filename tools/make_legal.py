@@ -12,7 +12,7 @@ EMAIL = "gta6platinum@gmail.com"
 PRICE_SAR = 5
 SELLER_DOC = ""      # e.g. "FL-123456789" once Moe confirms it may be shown
 PAY_OPEN = False     # True once Moyasar checkout is live
-PAY_API = "https://pay.gta6platinum.com"   # the payment Worker (set to its real URL after deploy)
+PAY_API = "https://gta6platinum-pay.gta6platinum.workers.dev"   # the payment Worker (set to its real URL after deploy)
 UPDATED = "2026-12-09"
 e = lambda s: html.escape(str(s), quote=True)
 LANGS = ("en", "ar", "es")

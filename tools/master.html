@@ -999,7 +999,7 @@ function gotoMap(k){var it=IBYK[k];if(!it)return;focus.town=it.town;focus.item=k
 /* ======================= VIEWS ======================= */
 var TABS=[["ch2","🏁 Chapter guide"],["gmap","🗺️ Map"],["trophy","🏆 Trophies"],["mis","📖 Missions"],["full","📋 Activities"],["cards","🃏 Cards"],["wink","📸 WAiNK"],["more","🦩 More collectibles"],["cars","🚗 Vehicles"],["weap","🔫 Weapons"],["med","🧘 Meditation"],["codes","🔐 Codes"],["sum","📊 Totals"],["pass","💎 Platinum Pass"]];
 /* ---------- Platinum Pass ---------- */
-var PAYAPI="https://pay.gta6platinum.com",PASSOK=false;
+var PAYAPI="https://gta6platinum-pay.gta6platinum.workers.dev",PASSOK=false;
 function passTok(){try{return JSON.parse(localStorage.getItem("gta6pass")||"null")}catch(e){return null}}
 function passOn(){return !!window.__ADMK||PASSOK}
 function passCheck(){var p=passTok();if(!p||!p.token)return;if(p.ok&&Date.now()-p.ok<864e5){PASSOK=true;return}

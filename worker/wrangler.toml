@@ -3,11 +3,12 @@
 name = "gta6platinum-pay"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
-routes = [{ pattern = "pay.gta6platinum.com", custom_domain = true }]
+workers_dev = true
+account_id = "61994dcf5fbee9dcd06c83d023fe6b0f"
 
 [vars]
-WEBHOOK_URL = "https://pay.gta6platinum.com/api/webhook"
+WEBHOOK_URL = "https://gta6platinum-pay.gta6platinum.workers.dev/api/webhook"
 
 [[kv_namespaces]]
 binding = "KV"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "a9ac808711f84d619c6906e3f541c750"
