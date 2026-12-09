@@ -38,19 +38,19 @@ T = {
   dir="ltr", home="Home", back="Back to the free guide", lang_name="English",
   nav={"premium": "Platinum Pass", "terms": "Terms & Conditions", "privacy": "Privacy Policy", "refund": "Refund Policy", "contact": "Contact & Complaints"},
   updated="Last updated", foot="Unofficial fan site — not affiliated with or endorsed by Rockstar Games or Take-Two Interactive.",
-  seller="GTA Guide to Platinum is run by Moe, a Saudi freelancer working under a Saudi freelance document (freelance.sa)",
+  seller="GTA Guide to Platinum is run by a Saudi freelancer working under a Saudi freelance document (freelance.sa)",
  ),
  "ar": dict(
   dir="rtl", home="الرئيسية", back="ارجع للدليل المجاني", lang_name="العربية",
   nav={"premium": "باقة البلاتينيوم", "terms": "الشروط والأحكام", "privacy": "سياسة الخصوصية", "refund": "سياسة الاسترجاع", "contact": "التواصل والشكاوى"},
   updated="آخر تحديث", foot="موقع معجبين غير رسمي، وغير تابع لـ Rockstar Games ولا Take-Two Interactive.",
-  seller="يدير موقع GTA Guide to Platinum محمد (Moe)، مستقل سعودي يعمل بوثيقة عمل حر سعودية (منصة العمل الحر freelance.sa)",
+  seller="يدير موقع GTA Guide to Platinum مستقل سعودي يعمل بوثيقة عمل حر سعودية (منصة العمل الحر freelance.sa)",
  ),
  "es": dict(
   dir="ltr", home="Inicio", back="Volver a la guía gratuita", lang_name="Español",
   nav={"premium": "Platinum Pass", "terms": "Términos y condiciones", "privacy": "Política de privacidad", "refund": "Política de reembolso", "contact": "Contacto y reclamaciones"},
   updated="Última actualización", foot="Sitio de fans no oficial — sin relación con Rockstar Games ni Take-Two Interactive.",
-  seller="GTA Guide to Platinum lo gestiona Moe, un profesional independiente saudí con documento de trabajo autónomo de Arabia Saudí (freelance.sa)",
+  seller="GTA Guide to Platinum lo gestiona un profesional independiente saudí con documento de trabajo autónomo de Arabia Saudí (freelance.sa)",
  ),
 }
 
