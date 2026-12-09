@@ -6,21 +6,7 @@ const store = new Map();
 const KV = { async get(k) { return store.has(k) ? store.get(k) : null; }, async put(k, v) { store.set(k, v); } };
 const env = { KV, MOYASAR_SECRET_KEY: "sk_test_x", WEBHOOK_SECRET: "whsec", SIGNING_KEY: "signkey", ADMIN_TOKEN: "adm", WEBHOOK_URL: "https://pay.example/api/webhook" };
 
-const invoices = new Map();
-let lastAuth = "";
-globalThis.fetch = async (url, init = {}) => {
-  lastAuth = init.headers.Authorization;
-  const u = new URL(url);
-  if (init.method === "POST" && u.pathname === "/v1/invoices") {
-    const b = JSON.parse(init.body);
-    const id = "inv_" + (invoices.size + 1);
-    invoices.set(id, { id, status: "initiated", amount: b.amount, currency: b.currency, url: "https://checkout.moyasar.com/invoices/" + id, payments: [], success_url: b.success_url });
-    return new Response(JSON.stringify(invoices.get(id)), { status: 201 });
-  }
-  const m = u.pathname.match(/^\/v1\/invoices\/(.+)$/);
-  if (init.method === "GET" && m) { const i = invoices.get(m[1]); return new Response(JSON.stringify(i || {}), { status: i ? 200 : 404 }); }
-  return new Response("{}", { status: 404 });
-};
+globalThis.fetch = async () => new Response("{}", { status: 404 });  // payments make no outbound calls
 
 const O = "https://gta6platinum.com";
 let ipN = 0;
@@ -37,27 +23,36 @@ assert.equal((await call("/api/checkout", { email: "a@b.co" })).body.error, "mus
 assert.equal((await call("/api/checkout", { email: "a@b.co", accept: true }, { origin: "https://evil.com" })).status, 403);
 assert.equal((await call("/api/checkout", { email: "a@b.co", accept: true }, { cf: { country: "IR" } })).status, 451);
 
-// happy path
+// happy path: order + form settings, nothing paid yet
 let r = await call("/api/checkout", { email: "Buyer@Mail.com", accept: true, lang: "ar" });
-assert.equal(r.status, 200); assert.match(r.body.url, /checkout\.moyasar/);
-assert.equal(lastAuth, "Basic " + btoa("sk_test_x:"));
-const inv = [...invoices.values()][0];
-assert.equal(inv.amount, 500); assert.equal(inv.currency, "SAR");
-const o = new URL(inv.success_url).searchParams.get("o");
-assert.match(inv.success_url, /^https:\/\/gta6platinum\.com\/ar\/premium\/done\/\?o=/);
-
-// not paid yet
+assert.equal(r.status, 200); assert.equal(r.body.amount, 500); assert.equal(r.body.currency, "SAR");
+const o = r.body.o; assert.match(o, /^[0-9a-f]{32}$/); assert.equal(r.body.metadata.order, o);
+assert.match(r.body.callback_url, /^https:\/\/gta6platinum\.com\/ar\/premium\/done\/\?o=/);
+assert.ok(!JSON.stringify(r.body).includes("sk_"), "no secret in response");
 assert.equal((await call("/api/claim", { o })).status, 402);
-// paid
-inv.status = "paid";
+const hook = (type, data, extra = {}) => call("/api/webhook", { secret_token: "whsec", type, live: false, data, ...extra }, { origin: "" });
+// wrong amount / currency / status are ignored
+await hook("payment_paid", { id: "pay_bad1", status: "paid", amount: 100, currency: "SAR", metadata: { order: o } });
+await hook("payment_paid", { id: "pay_bad2", status: "paid", amount: 500, currency: "USD", metadata: { order: o } });
+await hook("payment_paid", { id: "pay_bad3", status: "failed", amount: 500, currency: "SAR", metadata: { order: o } });
+assert.equal((await call("/api/claim", { o })).status, 402, "bad payments never issue");
+// forged webhook without the secret
+assert.equal((await call("/api/webhook", { secret_token: "nope", type: "payment_paid", data: { id: "x", status: "paid", amount: 500, currency: "SAR", metadata: { order: o } } }, { origin: "" })).status, 403);
+assert.equal((await call("/api/claim", { o })).status, 402);
+// real payment
+await hook("payment_paid", { id: "pay_1", status: "paid", amount: 500, currency: "SAR", metadata: { order: o } });
 r = await call("/api/claim", { o });
 assert.equal(r.status, 200); const code = r.body.code; assert.match(code, /^PLAT-/); assert.equal(r.body.email, "buyer@mail.com");
-assert.equal((await call("/api/claim", { o })).body.code, code, "idempotent");
-
-// wrong amount is never accepted
-r = await call("/api/checkout", { email: "x@y.co", accept: true });
-const inv2 = [...invoices.values()][1]; inv2.status = "paid"; inv2.amount = 100;
-assert.equal((await call("/api/claim", { o: new URL(inv2.success_url).searchParams.get("o") })).status, 402);
+await hook("payment_paid", { id: "pay_1", status: "paid", amount: 500, currency: "SAR", metadata: { order: o } });
+assert.equal((await call("/api/claim", { o })).body.code, code, "idempotent / retried webhook");
+// production mode refuses test-mode payments
+env.PAY_LIVE = "true";
+r = await call("/api/checkout", { email: "t@t.co", accept: true });
+await hook("payment_paid", { id: "pay_t", status: "paid", amount: 500, currency: "SAR", metadata: { order: r.body.o } });
+assert.equal((await call("/api/claim", { o: r.body.o })).status, 402, "test payment ignored when live");
+await hook("payment_paid", { id: "pay_l", status: "paid", amount: 500, currency: "SAR", metadata: { order: r.body.o } }, { live: true });
+assert.equal((await call("/api/claim", { o: r.body.o })).status, 200, "live payment accepted when live");
+delete env.PAY_LIVE;
 
 // activation, 3 devices max
 const toks = [];
@@ -70,18 +65,18 @@ const [p, s] = toks[0].split(".");
 assert.equal((await call("/api/check", { token: p + "x." + s })).body.ok, false);
 assert.equal((await call("/api/check", { token: "abc" })).body.ok, false);
 
-// webhook: bad secret rejected, refund revokes
-assert.equal((await call("/api/webhook", { secret_token: "nope", type: "payment_refunded", data: { invoice_id: inv.id } }, { origin: "" })).status, 403);
-r = await call("/api/webhook", { secret_token: "whsec", type: "payment_refunded", data: { invoice_id: inv.id } }, { origin: "" });
+// refund revokes (found by payment id, even without metadata)
+r = await hook("payment_refunded", { id: "pay_1", status: "refunded", amount: 500, currency: "SAR" });
 assert.equal(r.status, 200);
 assert.equal((await call("/api/check", { token: toks[0] })).body.ok, false, "revoked after refund");
 assert.equal((await call("/api/activate", { code, device: "devAAAAAAAA1" })).body.error, "invalid_code");
 
-// webhook payment_paid issues licence without the buyer returning
-r = await call("/api/checkout", { email: "w@h.co", accept: true });
-const inv3 = [...invoices.values()][2]; inv3.status = "paid";
-r = await call("/api/webhook", { secret_token: "whsec", type: "payment_paid", data: { invoice_id: inv3.id, status: "paid" } }, { origin: "" });
-const o3 = new URL(inv3.success_url).searchParams.get("o");
+// webhook verification is answered (verify call fails in tests -> stored, still 200)
+r = await hook("webhook_verification", { webhook_id: "4c136ba7-1ae5-43d9-9b1e-ba7e8be43c81", verification_code: "123456" });
+assert.equal(r.status, 200);
+
+const o3 = (await call("/api/checkout", { email: "w@h.co", accept: true })).body.o;
+await hook("payment_paid", { id: "pay_3", status: "paid", amount: 500, currency: "SAR", metadata: { order: o3 } });
 assert.ok(JSON.parse(store.get("order:" + o3)).code, "issued by webhook");
 
 // admin

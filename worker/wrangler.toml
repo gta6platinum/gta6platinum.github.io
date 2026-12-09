@@ -7,7 +7,7 @@ workers_dev = true
 account_id = "61994dcf5fbee9dcd06c83d023fe6b0f"
 
 [vars]
-WEBHOOK_URL = "https://gta6platinum-pay.gta6platinum.workers.dev/api/webhook"
+PAY_LIVE = "false"   # set to "true" at launch: only live-mode Moyasar payments unlock
 
 [[kv_namespaces]]
 binding = "KV"

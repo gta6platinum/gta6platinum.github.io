@@ -12,7 +12,9 @@ EMAIL = "gta6platinum@gmail.com"
 PRICE_SAR = 5
 SELLER_DOC = ""      # e.g. "FL-123456789" once Moe confirms it may be shown
 PAY_OPEN = False     # True once Moyasar checkout is live
-PAY_API = "https://gta6platinum-pay.gta6platinum.workers.dev"   # the payment Worker (set to its real URL after deploy)
+PAY_API = "https://gta6platinum-pay.gta6platinum.workers.dev"   # the payment Worker
+PAY_PK = "pk_test_Uk2vQL27GbEEPswWsFsCACBzfaMos83fNKRHTyBJ"   # Moyasar PUBLISHABLE key (public by design). Swap to pk_live_ at launch.
+MPF = "https://cdn.moyasar.com/mpf/1.15.0/moyasar"
 UPDATED = "2026-12-09"
 e = lambda s: html.escape(str(s), quote=True)
 LANGS = ("en", "ar", "es")
@@ -317,39 +319,39 @@ PT = {
             err={"bad_email": "Check your email address.", "must_accept_terms": "Please tick the box first.", "country_blocked": "Sorry, payments aren't available in your country.", "rate": "Too many tries. Wait a minute.",
                  "invalid_code": "This code isn't valid.", "device_limit": "This code is already active on 3 devices. Contact us to reset it.", "bad_code": "Codes look like PLAT-XXXX-XXXX-XXXX.", "not_paid": "We haven't received the payment yet. Wait a minute and refresh.", "default": "Something went wrong. Try again or contact us."},
             ok="Platinum Pass is active on this device. Open the checklist to use it.", open="Open the checklist",
-            done_t="Payment received", done_d="Your Platinum Pass activation code", done_save="Save this code. Use it to unlock Platinum Pass on up to 3 of your devices.", done_wait="Checking your payment…"),
+            done_t="Payment received", done_d="Your Platinum Pass activation code", done_save="Save this code. Use it to unlock Platinum Pass on up to 3 of your devices.", done_wait="Checking your payment…", done_wait2="Confirming your payment with the bank — this usually takes a few seconds…"),
  "ar": dict(email="إيميلك (للإيصال ولو احتجت نرجّع لك الكود)", agree="أوافق على <a href=\"/ar/terms/\">الشروط والأحكام</a> و<a href=\"/ar/refund/\">سياسة الاسترجاع</a>، وأعرف إن المحتوى الرقمي يوصلني على طول بعد الدفع.",
             buy="ادفع %d ريال" % PRICE_SAR, have="عندك كود؟", act="فعّله على هذا الجهاز", wait="لحظة…",
             err={"bad_email": "تأكد من الإيميل.", "must_accept_terms": "علّم على مربع الموافقة أول.", "country_blocked": "للأسف الدفع غير متاح في دولتك.", "rate": "محاولات كثيرة، انتظر دقيقة.",
                  "invalid_code": "الكود غير صحيح.", "device_limit": "الكود مفعّل على 3 أجهزة. تواصل معنا نصفّره لك.", "bad_code": "الكود يكون بهالشكل PLAT-XXXX-XXXX-XXXX.", "not_paid": "ما وصلنا الدفع للحين. انتظر دقيقة وحدّث الصفحة.", "default": "صار خطأ. جرّب مرة ثانية أو تواصل معنا."},
             ok="باقة البلاتينيوم مفعّلة على هذا الجهاز. افتح القائمة واستخدمها.", open="افتح القائمة",
-            done_t="وصلنا الدفع", done_d="كود تفعيل باقة البلاتينيوم حقك", done_save="احفظ هذا الكود. تقدر تفعّل فيه الباقة على 3 أجهزة لك بالكثير.", done_wait="نتأكد من الدفع…"),
+            done_t="وصلنا الدفع", done_d="كود تفعيل باقة البلاتينيوم حقك", done_save="احفظ هذا الكود. تقدر تفعّل فيه الباقة على 3 أجهزة لك بالكثير.", done_wait="نتأكد من الدفع…", done_wait2="نأكد الدفع مع البنك — غالبًا ياخذ ثواني…"),
  "es": dict(email="Tu correo (para el recibo y para recuperar tu código)", agree="Acepto los <a href=\"/es/terms/\">Términos</a> y la <a href=\"/es/refund/\">Política de reembolso</a>, y entiendo que el contenido digital se entrega justo después del pago.",
             buy="Pagar %d SAR" % PRICE_SAR, have="¿Ya tienes un código?", act="Activar en este dispositivo", wait="Un momento…",
             err={"bad_email": "Revisa tu correo.", "must_accept_terms": "Marca la casilla primero.", "country_blocked": "Lo sentimos, los pagos no están disponibles en tu país.", "rate": "Demasiados intentos. Espera un minuto.",
                  "invalid_code": "Este código no es válido.", "device_limit": "Este código ya está activo en 3 dispositivos. Contáctanos para reiniciarlo.", "bad_code": "Los códigos son así: PLAT-XXXX-XXXX-XXXX.", "not_paid": "Aún no hemos recibido el pago. Espera un minuto y recarga.", "default": "Algo salió mal. Inténtalo de nuevo o contáctanos."},
             ok="Platinum Pass está activo en este dispositivo. Abre la lista para usarlo.", open="Abrir la lista",
-            done_t="Pago recibido", done_d="Tu código de activación de Platinum Pass", done_save="Guarda este código. Sirve para activar Platinum Pass en hasta 3 de tus dispositivos.", done_wait="Comprobando tu pago…"),
+            done_t="Pago recibido", done_d="Tu código de activación de Platinum Pass", done_save="Guarda este código. Sirve para activar Platinum Pass en hasta 3 de tus dispositivos.", done_wait="Comprobando tu pago…", done_wait2="Confirmando tu pago con el banco; suele tardar unos segundos…"),
 }
 FORM_CSS = """<style>.pf{display:grid;gap:10px;margin:14px 0}.pf input[type=email],.pf input[type=text]{width:100%;padding:12px 14px;border-radius:10px;border:1px solid #3d1a7a;background:#0b0221;color:#fff;font:inherit}
 .pf label{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:#d9c8ff}.pf input[type=checkbox]{margin-top:5px;width:18px;height:18px;flex:none}.pmsg{min-height:1.4em;font-size:14px;color:#ffd23f}
 .code{font:700 22px/1.3 Overpass,monospace;letter-spacing:2px;background:#0b0221;border:2px dashed #ffd23f;border-radius:12px;padding:14px;text-align:center;color:#ffd23f;direction:ltr;user-select:all}</style>"""
-PAY_JS = r"""<script>(function(){var API=%s,E=%s;function dev(){var d;try{d=localStorage.getItem('gta6dev')}catch(x){}if(!d){var a=new Uint8Array(12);crypto.getRandomValues(a);d=Array.from(a,function(b){return('0'+b.toString(16)).slice(-2)}).join('');try{localStorage.setItem('gta6dev',d)}catch(x){}}return d}
+PAY_JS = r"""<script>(function(){var API=%s,E=%s,PK=%s,MPF=%s;function dev(){var d;try{d=localStorage.getItem('gta6dev')}catch(x){}if(!d){var a=new Uint8Array(12);crypto.getRandomValues(a);d=Array.from(a,function(b){return('0'+b.toString(16)).slice(-2)}).join('');try{localStorage.setItem('gta6dev',d)}catch(x){}}return d}
 function post(p,b){return fetch(API+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j})})}
 function msg(el,e){el.textContent=(e&&E[e.error])||E['default']}
 window.__pay={dev:dev,post:post,msg:msg,activate:function(code,out,okText){out.textContent='';return post('/api/activate',{code:code,device:dev()}).then(function(j){try{localStorage.setItem('gta6pass',JSON.stringify({code:code,token:j.token}))}catch(x){}out.textContent=okText;return j}).catch(function(e){msg(out,e);throw e})}};
 var bf=document.getElementById('buyForm');if(bf)bf.addEventListener('submit',function(ev){ev.preventDefault();var m=document.getElementById('buyMsg'),b=bf.querySelector('button');b.disabled=true;m.textContent=%s;
-post('/api/checkout',{email:bf.email.value,accept:bf.accept.checked,lang:document.documentElement.lang}).then(function(j){location.href=j.url}).catch(function(e){b.disabled=false;msg(m,e)})});
+post('/api/checkout',{email:bf.email.value,accept:bf.accept.checked,lang:document.documentElement.lang}).then(function(j){var l=document.createElement('link');l.rel='stylesheet';l.href=MPF+'.css';document.head.appendChild(l);var sc=document.createElement('script');sc.src=MPF+'.js';sc.onload=function(){bf.hidden=true;m.textContent='';var box=document.getElementById('mysr');box.hidden=false;Moyasar.init({element:'#mysr .mysr-form',amount:j.amount,currency:j.currency,description:j.description,publishable_api_key:PK,callback_url:j.callback_url,metadata:j.metadata,methods:['creditcard'],supported_networks:['mada','visa','mastercard'],language:document.documentElement.lang==='ar'?'ar':'en',fixed_width:false});box.scrollIntoView({behavior:'smooth',block:'center'})};sc.onerror=function(){b.disabled=false;msg(m,null)};document.head.appendChild(sc)}).catch(function(e){b.disabled=false;msg(m,e)})});
 var af=document.getElementById('actForm');if(af)af.addEventListener('submit',function(ev){ev.preventDefault();__pay.activate(af.code.value.trim().toUpperCase(),document.getElementById('actMsg'),%s).catch(function(){})})})()</script>"""
 
 def pay_js(L):
     t = PT[L]
-    return PAY_JS % (json.dumps(PAY_API), json.dumps(t["err"], ensure_ascii=False), json.dumps(t["wait"], ensure_ascii=False), json.dumps(t["ok"], ensure_ascii=False))
+    return PAY_JS % (json.dumps(PAY_API), json.dumps(t["err"], ensure_ascii=False), json.dumps(PAY_PK), json.dumps(MPF), json.dumps(t["wait"], ensure_ascii=False), json.dumps(t["ok"], ensure_ascii=False))
 
 def buy_form(L):
     t = PT[L]
     return (FORM_CSS + '<form id="buyForm" class="pf" novalidate><input type="email" name="email" required autocomplete="email" placeholder="%s" aria-label="%s">'
-            '<label><input type="checkbox" name="accept" required><span>%s</span></label><button class="buy" type="submit">%s</button><div class="pmsg" id="buyMsg" role="status"></div></form>'
+            '<label><input type="checkbox" name="accept" required><span>%s</span></label><button class="buy" type="submit">%s</button><div class="pmsg" id="buyMsg" role="status"></div></form><div id="mysr" hidden style="background:#fff;border-radius:14px;padding:16px;margin:14px 0"><div class="mysr-form"></div></div>'
             '<h3>%s</h3><form id="actForm" class="pf"><input type="text" name="code" placeholder="PLAT-XXXX-XXXX-XXXX" aria-label="%s" autocomplete="off" style="direction:ltr;text-transform:uppercase">'
             '<button class="buy" type="submit">%s</button><div class="pmsg" id="actMsg" role="status"></div></form>' % (
                 e(t["email"]), e(t["email"]), t["agree"], e(t["buy"]), e(t["have"]), e(t["have"]), e(t["act"]))) + pay_js(L)
@@ -359,8 +361,8 @@ def done(L):
     home = "/#pass"
     body = (FORM_CSS + '<p class="lead" id="dState">%s</p><div id="dBox" hidden><p>%s</p><div class="code" id="dCode"></div><p class="muted">%s</p><p class="pmsg" id="dMsg"></p>'
             '<a class="buy" href="%s">%s</a></div>' % (e(t["done_wait"]), e(t["done_d"]), e(t["done_save"]), home, e(t["open"])) + pay_js(L) +
-            """<script>(function(){var o=new URLSearchParams(location.search).get('o')||'',st=document.getElementById('dState');var n=0;function go(){__pay.post('/api/claim',{o:o}).then(function(j){st.hidden=true;document.getElementById('dBox').hidden=false;document.getElementById('dCode').textContent=j.code;
-__pay.activate(j.code,document.getElementById('dMsg'),%s).catch(function(){})}).catch(function(e){if(e&&e.error==='not_paid'&&n++<6){setTimeout(go,5000)}else{__pay.msg(st,e)}})}go()})()</script>""" % json.dumps(t["ok"], ensure_ascii=False))
+            """<script>(function(){var WAIT=%s,o=new URLSearchParams(location.search).get('o')||'',st=document.getElementById('dState');var n=0;function go(){__pay.post('/api/claim',{o:o}).then(function(j){st.hidden=true;document.getElementById('dBox').hidden=false;document.getElementById('dCode').textContent=j.code;
+__pay.activate(j.code,document.getElementById('dMsg'),%s).catch(function(){})}).catch(function(e){if(e&&e.error==='not_paid'&&n++<36){st.textContent=WAIT;setTimeout(go,5000)}else{__pay.msg(st,e)}})}go()})()</script>""" % (json.dumps(t["done_wait2"], ensure_ascii=False), json.dumps(t["ok"], ensure_ascii=False)))
     return (t["done_t"], t["done_d"], body)
 
 PAGES = {"premium/done": done, "premium": premium, "terms": terms, "privacy": privacy, "refund": refund, "contact": contact}

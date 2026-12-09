@@ -2,9 +2,12 @@
 // Secrets live only in Cloudflare (wrangler secret put): MOYASAR_SECRET_KEY, WEBHOOK_SECRET, SIGNING_KEY, ADMIN_TOKEN.
 // Nothing secret is in this file.
 //
-// Flow: site -> POST /api/checkout -> Moyasar hosted invoice page -> success_url /premium/done/?o=<order>
-//       site -> POST /api/claim {o} -> Worker re-checks the invoice with Moyasar -> licence code
-//       Moyasar -> POST /api/webhook (payment_paid / payment_refunded) -> issue / revoke
+// Flow: site -> POST /api/checkout -> new order + settings for the Moyasar payment form (publishable key only)
+//       buyer pays in the Moyasar form on our page -> callback_url /premium/done/?o=<order>&id=<payment>
+//       Moyasar -> POST /api/webhook (payment_paid, signed with WEBHOOK_SECRET) -> Worker checks amount/currency/mode -> licence
+//       site -> POST /api/claim {o} -> licence code once the webhook has arrived (polls until then)
+//       Moyasar -> POST /api/webhook (payment_refunded / payment_voided) -> revoke
+// No secret-key calls to Moyasar are needed for payments, so no fixed outbound IP is needed.
 //       site -> POST /api/activate {code, device} -> signed token (max 3 devices)
 //       site -> POST /api/check {token} -> still valid?
 
@@ -98,7 +101,7 @@ async function moyasar(env, method, path, body) {
   return d;
 }
 
-// ---------- checkout ----------
+// ---------- checkout: create an order, the page then shows the Moyasar form ----------
 async function checkout(req, env, body) {
   const country = (req.cf && req.cf.country) || req.headers.get("CF-IPCountry") || "";
   if (BLOCKED_COUNTRIES.has(country)) throw new UserError("country_blocked", 451);
@@ -108,48 +111,43 @@ async function checkout(req, env, body) {
   const lang = ["ar", "es"].includes(body.lang) ? body.lang : "en";
   const o = newId();
   const pre = lang === "en" ? "" : "/" + lang;
-  const inv = await moyasar(env, "POST", "/invoices", {
-    amount: PRICE_HALALAS, currency: CURRENCY,
-    description: "Platinum Pass — GTA Guide to Platinum (gta6platinum.com)",
-    success_url: SITE + pre + "/premium/done/?o=" + o,
-    back_url: SITE + pre + "/premium/",
-    callback_url: env.WEBHOOK_URL || undefined,
+  const order = { o, email, lang, created: Date.now(), code: null };
+  await env.KV.put("order:" + o, JSON.stringify(order), { expirationTtl: 60 * 60 * 24 * 400 });
+  return {
+    o, amount: PRICE_HALALAS, currency: CURRENCY,
+    description: "Platinum Pass - GTA Guide to Platinum (gta6platinum.com)",
+    callback_url: SITE + pre + "/premium/done/?o=" + o,
     metadata: { order: o },
-  });
-  if (!inv || !inv.id || !inv.url) throw new Error("invoice_missing_fields");
-  const order = { o, email, lang, invoice: inv.id, created: Date.now(), code: null };
-  await env.KV.put("order:" + o, JSON.stringify(order));
-  await env.KV.put("inv:" + inv.id, o);
-  const u = new URL(inv.url);
-  if (u.hostname.endsWith("moyasar.com")) u.searchParams.set("lang", lang === "ar" ? "ar" : "en");
-  return { url: u.toString() };
+  };
 }
 
-// ---------- issue licence once an invoice is really paid ----------
-function invoicePaid(inv) {
-  if (!inv || inv.amount !== PRICE_HALALAS || (inv.currency || "").toUpperCase() !== CURRENCY) return false;
-  if (inv.status === "paid") return true;
-  return Array.isArray(inv.payments) && inv.payments.some(p => p.status === "paid" && p.amount === PRICE_HALALAS);
+// ---------- issue a licence from a verified, paid payment ----------
+function paymentOk(env, pay, live) {
+  if (!pay || pay.status !== "paid") return false;
+  if (pay.amount !== PRICE_HALALAS || String(pay.currency || "").toUpperCase() !== CURRENCY) return false;
+  if (env.PAY_LIVE === "true" && live !== true) return false;   // test-mode payments never unlock in production
+  return true;
 }
-async function issueFor(env, o) {
+async function issueFromPayment(env, o, pay) {
   const order = JSON.parse((await env.KV.get("order:" + o)) || "null");
-  if (!order) throw new UserError("unknown_order", 404);
+  if (!order) return null;
   if (order.code) return order;
-  const inv = await moyasar(env, "GET", "/invoices/" + encodeURIComponent(order.invoice));
-  if (!invoicePaid(inv)) throw new UserError("not_paid", 402);
   const code = newCode();
-  const lic = { code, email: order.email, order: o, invoice: order.invoice, devices: [], revoked: false, created: Date.now() };
+  const lic = { code, email: order.email, order: o, payment: String(pay.id || ""), devices: [], revoked: false, created: Date.now() };
   await env.KV.put("lic:" + code, JSON.stringify(lic));
   const ek = "em:" + order.email, prev = JSON.parse((await env.KV.get(ek)) || "[]");
   prev.push(code); await env.KV.put(ek, JSON.stringify(prev));
-  order.code = code; order.paid = Date.now();
+  if (pay.id) await env.KV.put("pay:" + pay.id, o);
+  order.code = code; order.paid = Date.now(); order.payment = String(pay.id || "");
   await env.KV.put("order:" + o, JSON.stringify(order));
   return order;
 }
 async function claim(env, body) {
   const o = String(body.o || "");
   if (!/^[0-9a-f]{32}$/.test(o)) throw new UserError("bad_order");
-  const order = await issueFor(env, o);
+  const order = JSON.parse((await env.KV.get("order:" + o)) || "null");
+  if (!order) throw new UserError("unknown_order", 404);
+  if (!order.code) throw new UserError("not_paid", 402);
   return { code: order.code, email: order.email };
 }
 
@@ -167,11 +165,12 @@ async function webhook(req, env) {
     await env.KV.put("whverify", JSON.stringify({ id, ok, at: Date.now() }), { expirationTtl: 86400 });
     return json({ ok: true, verified: ok });
   }
-  const invId = p.invoice_id || (p.metadata && p.metadata.invoice_id);
-  const o = invId ? await env.KV.get("inv:" + invId) : (p.metadata && p.metadata.order);
+  let o = p.metadata && typeof p.metadata.order === "string" && /^[0-9a-f]{32}$/.test(p.metadata.order) ? p.metadata.order : null;
+  if (!o && p.id) o = await env.KV.get("pay:" + p.id);
   if (!o) return json({ ok: true, ignored: "no_order" });
   if (body.type === "payment_paid") {
-    try { await issueFor(env, o); } catch (e) { if (!(e instanceof UserError)) throw e; }
+    if (!paymentOk(env, p, body.live)) return json({ ok: true, ignored: "not_acceptable" });
+    await issueFromPayment(env, o, p);
   } else if (body.type === "payment_refunded" || body.type === "payment_voided") {
     await revokeOrder(env, o, body.type);
   }
@@ -229,4 +228,4 @@ async function admin(req, env, path) {
   return json({ ok: true, lic });
 }
 
-export { invoicePaid, newCode };
+export { paymentOk, newCode };
