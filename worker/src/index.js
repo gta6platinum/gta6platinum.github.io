@@ -158,6 +158,15 @@ async function webhook(req, env) {
   const body = await readJson(req);
   if (!env.WEBHOOK_SECRET || !safeEq(body.secret_token, env.WEBHOOK_SECRET)) return json({ error: "forbidden" }, 403);
   const p = body.data || {};
+  if (body.type === "webhook_verification") {
+    // Moyasar sends a one-time code to prove we own this URL; confirm it straight away.
+    const id = String(p.webhook_id || ""), code = String(p.verification_code || "");
+    if (!/^[A-Za-z0-9-]{8,64}$/.test(id) || !/^\d{6}$/.test(code)) return json({ error: "bad_verification" }, 400);
+    let ok = false;
+    try { await moyasar(env, "POST", "/webhooks/" + id + "/verify", { code }); ok = true; } catch (e) { ok = false; }
+    await env.KV.put("whverify", JSON.stringify({ id, ok, at: Date.now() }), { expirationTtl: 86400 });
+    return json({ ok: true, verified: ok });
+  }
   const invId = p.invoice_id || (p.metadata && p.metadata.invoice_id);
   const o = invId ? await env.KV.get("inv:" + invId) : (p.metadata && p.metadata.order);
   if (!o) return json({ ok: true, ignored: "no_order" });
