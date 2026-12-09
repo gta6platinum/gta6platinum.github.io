@@ -120,7 +120,9 @@ async function checkout(req, env, body) {
   const order = { o, email, lang, invoice: inv.id, created: Date.now(), code: null };
   await env.KV.put("order:" + o, JSON.stringify(order));
   await env.KV.put("inv:" + inv.id, o);
-  return { url: inv.url };
+  const u = new URL(inv.url);
+  if (u.hostname.endsWith("moyasar.com")) u.searchParams.set("lang", lang === "ar" ? "ar" : "en");
+  return { url: u.toString() };
 }
 
 // ---------- issue licence once an invoice is really paid ----------
