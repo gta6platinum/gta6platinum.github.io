@@ -88,22 +88,34 @@ def svg_stats(L):
             '<text x="52" y="76" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">72%%</text><text x="52" y="128" font-size="11" fill="#b8c4cf" text-anchor="middle">%s</text>'
             '%s<text x="155" y="18" font-size="11" fill="#b8c4cf" text-anchor="middle">%s</text></svg>') % (e(t[0]), bars, e(t[1]))
 
+def svg_print(L):
+    t = {"en": ("What's left", "Print / PDF"), "ar": ("اللي باقي", "طباعة / PDF"), "es": ("Lo que queda", "Imprimir / PDF")}[L]
+    rtl = L == "ar"; x = 166 if rtl else 54; an = "end" if rtl else "start"
+    rows = "".join('<rect x="%d" y="%d" width="10" height="10" rx="2" fill="none" stroke="#121820" stroke-width="1.5"/><rect x="%d" y="%d" width="%d" height="6" rx="3" fill="#b8a6d9"/>'
+                   % (150 if rtl else 40, 46 + i * 18, (144 - w) if rtl else 56, 48 + i * 18, w) for i, w in enumerate((90, 70, 84, 60, 76)))
+    return ('<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg" style="direction:ltr" role="img" aria-label="%s"><rect width="200" height="140" fill="#0b0221"/>'
+            '<rect x="30" y="12" width="140" height="124" rx="6" fill="#fff"/><text x="%d" y="34" font-size="13" font-weight="700" fill="#121820" text-anchor="%s">%s</text>%s'
+            '<rect x="118" y="112" width="76" height="22" rx="11" fill="#ff2bd6"/><text x="156" y="127" font-size="10" fill="#fff" text-anchor="middle">%s</text></svg>') % (e(t[1]), x if not rtl else 160, an, e(t[0]), rows, e(t[1]))
+
 FEATS = {
- "en": [("What to do next", "Based on your chapter and what you've ticked, it shows the next things to do — and warns you about anything that becomes missable before the chapter ends.", svg_next),
-        ("Your own map pins & notes", "Drop your own pins on the map and attach notes (\"car parked here\", \"come back after Chapter 4\"). They're saved with your progress.", svg_pins),
-        ("Progress stats & time to Platinum", "See how far you are in every category, what's left for 100% and the Platinum, and an estimate of the time remaining.", svg_stats)],
- "ar": [("وش تسوي بعدين", "حسب فصلك واللي علّمت عليه، يطلع لك الخطوات الجاية بالترتيب، وينبّهك على أي شي ممكن يفوتك قبل ما يخلص الفصل.", svg_next),
-        ("دبابيسك وملاحظاتك على الخريطة", "حط دبابيسك الخاصة على الخريطة واكتب عليها ملاحظات (\"سيارتي هنا\"، \"ارجع بعد الفصل 4\")، وتنحفظ مع تقدّمك.", svg_pins),
-        ("إحصائيات تقدّمك والوقت للبلاتينيوم", "تشوف وين وصلت في كل قسم، ووش باقي لك للـ 100% وللبلاتينيوم، وتقدير للوقت الباقي.", svg_stats)],
- "es": [("Qué hacer después", "Según tu capítulo y lo que has marcado, te muestra los siguientes pasos y te avisa de todo lo que se vuelve perdible antes de que acabe el capítulo.", svg_next),
-        ("Tus propios pines y notas en el mapa", "Pon tus propios pines en el mapa con notas (\"coche aparcado aquí\", \"volver tras el capítulo 4\"). Se guardan con tu progreso.", svg_pins),
-        ("Estadísticas y tiempo hasta el Platino", "Mira cuánto llevas en cada categoría, lo que te falta para el 100 % y el Platino, y una estimación del tiempo restante.", svg_stats)],
+ "en": [("Your Platinum route", "One ordered list: first what you can still miss in your current chapter (missable and timed things on top), then what's left in the area you're in.", svg_next),
+        ("Progress history & time to Platinum", "Your progress in every category, a chart of what you ticked each day, your pace, and an estimate of the days left to 100%.", svg_stats),
+        ("Printable checklist", "Print or save as PDF everything you still have to do, grouped by type — handy on a second screen or on paper.", svg_print)],
+ "ar": [("طريقك للبلاتينيوم", "قائمة وحدة مرتّبة: أول اللي ممكن يفوتك في فصلك الحالي (اللي يفوت واللي له وقت فوق)، وبعدها الباقي في المنطقة اللي أنت فيها.", svg_next),
+        ("سجل تقدّمك والوقت للبلاتينيوم", "تقدّمك في كل قسم، ورسم لكم علّمت كل يوم، وسرعتك، وتقدير للأيام الباقية للـ 100%.", svg_stats),
+        ("قائمة للطباعة", "اطبع أو احفظ PDF لكل اللي باقي عليك، مقسّم حسب النوع — مفيدة على شاشة ثانية أو على ورق.", svg_print)],
+ "es": [("Tu ruta al Platino", "Una sola lista ordenada: primero lo que aún puedes perderte en tu capítulo (lo perdible y lo cronometrado arriba) y luego lo que te queda en la zona donde estás.", svg_next),
+        ("Historial de progreso y tiempo hasta el Platino", "Tu progreso en cada categoría, un gráfico de lo que marcaste cada día, tu ritmo y una estimación de los días que faltan para el 100 %.", svg_stats),
+        ("Lista para imprimir", "Imprime o guarda en PDF todo lo que te queda, agrupado por tipo: útil en una segunda pantalla o en papel.", svg_print)],
 }
+FREE = {"en": "The chapter guide, the map with your own pins, the backup code and every list stay free. The Pass only adds the three tools above.",
+        "ar": "دليل الفصول، والخريطة مع دبابيسك، وكود النسخة الاحتياطية، وكل القوائم تبقى مجانية. الباقة تضيف بس الأدوات الثلاث اللي فوق.",
+        "es": "La guía de capítulos, el mapa con tus pines, el código de copia de seguridad y todas las listas siguen gratis. El Pass solo añade las tres herramientas de arriba."}
 
 METHODS = ["mada", "Apple Pay", "STC Pay", "Visa", "Mastercard"]
 
 def premium(L):
-    f = "".join('<div class="feat">%s<div><h3>%s</h3><p>%s</p></div></div>' % (fn(L), e(h), e(p)) for h, p, fn in FEATS[L])
+    f = "".join('<div class="feat">%s<div><h3>%s</h3><p>%s</p></div></div>' % (fn(L), e(h), e(p)) for h, p, fn in FEATS[L]) + '<p class="muted">%s</p>' % e(FREE[L])
     pm = '<div class="pm">' + "".join("<span>%s</span>" % m for m in METHODS) + "</div>"
     btn = ("%s" if PAY_OPEN else '<span class="buy" aria-disabled="true">%s</span>')
     if L == "en":
@@ -333,7 +345,7 @@ def buy_form(L):
 
 def done(L):
     t = PT[L]
-    home = "/"
+    home = "/#pass"
     body = (FORM_CSS + '<p class="lead" id="dState">%s</p><div id="dBox" hidden><p>%s</p><div class="code" id="dCode"></div><p class="muted">%s</p><p class="pmsg" id="dMsg"></p>'
             '<a class="buy" href="%s">%s</a></div>' % (e(t["done_wait"]), e(t["done_d"]), e(t["done_save"]), home, e(t["open"])) + pay_js(L) +
             """<script>(function(){var o=new URLSearchParams(location.search).get('o')||'',st=document.getElementById('dState');var n=0;function go(){__pay.post('/api/claim',{o:o}).then(function(j){st.hidden=true;document.getElementById('dBox').hidden=false;document.getElementById('dCode').textContent=j.code;
