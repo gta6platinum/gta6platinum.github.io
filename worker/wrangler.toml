@@ -1,0 +1,13 @@
+# Platinum Pass payment Worker. Deploy: npx wrangler deploy (from this folder)
+# Secrets (never in git): npx wrangler secret put MOYASAR_SECRET_KEY / WEBHOOK_SECRET / SIGNING_KEY / ADMIN_TOKEN
+name = "gta6platinum-pay"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+routes = [{ pattern = "pay.gta6platinum.com", custom_domain = true }]
+
+[vars]
+WEBHOOK_URL = "https://pay.gta6platinum.com/api/webhook"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
