@@ -15,11 +15,6 @@ s=s.replace('MOBT=["ch2","gmap","more","full"];','MOBT=["ch2","gmap","cards","fu
 rep('try{CHAP=localStorage.getItem("gta6chap")','try{CHAP=localStorage.getItem("gta6chap_pub")')
 rep('try{localStorage.setItem("gta6chap",CHAP)','try{localStorage.setItem("gta6chap_pub",CHAP)')
 rep("no email needed</a></footer>","no email needed</a><br>© 2026 GTA Guide to Platinum (our code, text & design). Videos © their creators. Official site: <a href=\"https://gta6platinum.com/\">gta6platinum.com</a><br><a href=\"/premium/\" data-lp=\"premium\" style=\"color:#f2a93b;font-weight:700\">Platinum Pass</a> · <a href=\"/terms/\" data-lp=\"terms\">Terms & Conditions</a> · <a href=\"/privacy/\" data-lp=\"privacy\">Privacy Policy</a> · <a href=\"/refund/\" data-lp=\"refund\">Refund Policy</a> · <a href=\"/contact/\" data-lp=\"contact\">Contact & Complaints</a></footer>")
-DONATE=False  # donation button hidden (Nov 2026) — set True to bring it back
-if DONATE:
-    d=open('tools/donate.html').read()
-    i=s.rindex('</body>')
-    s=s[:i]+d+s[i:]
 open('index.html','w').write(s)
 # --- footer translations (public-only strings) ---
 import json
