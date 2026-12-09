@@ -17,21 +17,28 @@ e = lambda s: html.escape(str(s), quote=True)
 LANGS = ("en", "ar", "es")
 SLUGS = ("premium", "terms", "privacy", "refund", "contact")
 
-CSS = """*{box-sizing:border-box}body{margin:0;background:#121820;color:#e8edf2;font:16px/1.7 Overpass,"IBM Plex Sans Arabic",system-ui,-apple-system,Segoe UI,Tahoma,sans-serif}
-a{color:#f2a93b}header{background:#0f6b46;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header a{color:#fff;text-decoration:none;font-weight:700}
-header .lg a{font-weight:400;margin-inline-start:12px;opacity:.85}header .lg a[aria-current]{opacity:1;text-decoration:underline}
-main{max-width:820px;margin:0 auto;padding:22px 18px 60px}h1{font-size:30px;line-height:1.25;margin:8px 0 10px}
-h2{font-size:21px;margin:32px 0 8px;border-bottom:2px solid #f2a93b;padding-bottom:4px}h3{font-size:17px;margin:20px 0 4px}.lead{color:#b8c4cf;font-size:17px}
-ul,ol{padding-inline-start:22px}li{margin:6px 0}.muted{color:#8b98a5;font-size:14px}
-.price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;background:#1a2430;border:1px solid #2b3846;border-radius:12px;padding:16px 18px;margin:18px 0}
-.price b{font-size:34px;color:#fff}.price span{color:#b8c4cf}
-.buy{display:inline-block;background:#f2a93b;color:#121820;font-weight:800;padding:13px 22px;border-radius:8px;text-decoration:none;border:0;font-size:17px;cursor:pointer}
-.buy[aria-disabled=true]{background:#3a4654;color:#b8c4cf;cursor:not-allowed}
-.feat{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:center;background:#1a2430;border:1px solid #2b3846;border-radius:12px;padding:16px;margin:14px 0}
-.feat svg{width:100%;height:auto;border-radius:8px;display:block}.feat h3{margin:0 0 6px}.feat p{margin:0;color:#c9d3dc}
-@media(max-width:600px){.feat{grid-template-columns:1fr}}
-.pm{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.pm span{border:1px solid #2b3846;border-radius:6px;padding:3px 10px;font-size:14px;color:#c9d3dc;background:#16202a}
-footer{color:#8b98a5;font-size:13px;text-align:center;padding:22px 16px;border-top:1px solid #2b3846}footer a{margin:0 6px}"""
+CSS = """*{box-sizing:border-box}html{background:#0b0221}
+body{margin:0;background:transparent;position:relative;color:#f6e8ff;font:16px/1.7 Tajawal,Overpass,"IBM Plex Sans Arabic",system-ui,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;left:-30%;right:-30%;bottom:-60px;height:46vh;z-index:-1;pointer-events:none;transform:perspective(420px) rotateX(62deg);transform-origin:bottom;background-image:linear-gradient(#ff2bd6 2px,transparent 2px),linear-gradient(90deg,#ff2bd6 2px,transparent 2px);background-size:60px 60px;opacity:.38;-webkit-mask-image:linear-gradient(transparent,#000 35%);mask-image:linear-gradient(transparent,#000 35%)}
+body::after{content:"";position:fixed;top:12vh;inset-inline-end:6vw;width:min(34vw,260px);aspect-ratio:1;border-radius:50%;z-index:-2;pointer-events:none;background:repeating-linear-gradient(180deg,#ffd23f 0 16px,#ff2bd6 16px 22px);box-shadow:0 0 90px #ff2bd6;opacity:.55}
+a{color:#00e5ff}a:hover{color:#fff}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#0b0221f2,#0b0221c0);border-bottom:2px solid #ff2bd6;box-shadow:0 0 24px #ff2bd655;backdrop-filter:blur(6px);padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header>a{font-family:Monoton,Tajawal,sans-serif;font-weight:400;font-size:20px;color:#fff;text-decoration:none;text-shadow:0 0 6px #ff2bd6,0 0 18px #ff2bd6}
+header .lg a{color:#9ef7ff;text-decoration:none;margin-inline-start:12px;font-weight:700}header .lg a[aria-current]{color:#ffd23f;text-decoration:underline}
+main{max-width:820px;margin:0 auto;padding:22px 18px 60px}
+main>.inner{background:#160841ee;border:1px solid #3d1a7a;border-radius:16px;padding:18px 20px 26px;box-shadow:0 0 30px #ff2bd622}
+h1{font-size:30px;line-height:1.3;margin:8px 0 10px;color:#fff;text-shadow:0 0 8px #ff2bd6,2px 2px 0 #00e5ff55}
+h2{font-size:21px;margin:30px 0 8px;color:#ffd23f;border-bottom:2px solid #ff2bd6;padding-bottom:4px;text-shadow:0 0 8px #ffd23f55}h3{font-size:17px;margin:20px 0 4px;color:#fff}
+.lead{color:#d9c8ff;font-size:17px}ul,ol{padding-inline-start:22px}li{margin:6px 0}.muted{color:#b9a6e6;font-size:14px}
+.price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;background:#12063a;border:1px solid #00e5ff;border-radius:14px;padding:16px 18px;margin:18px 0;box-shadow:0 0 18px #00e5ff44}
+.price b{font-size:36px;color:#ffd23f;text-shadow:0 0 12px #ffd23f88}.price span{color:#d9c8ff}
+.buy{display:inline-block;background:linear-gradient(90deg,#ff2bd6,#ffd23f);color:#0b0221;font-weight:900;padding:13px 24px;border-radius:999px;text-decoration:none;border:0;font-size:17px;cursor:pointer;box-shadow:0 0 18px #ff2bd6aa}
+.buy[aria-disabled=true]{background:#2a1850;color:#b9a6e6;box-shadow:none;cursor:not-allowed;border:1px solid #3d1a7a}
+.feat{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:center;background:#12063a;border:1px solid #3d1a7a;border-radius:14px;padding:16px;margin:14px 0}
+.feat svg{width:100%;height:auto;border-radius:10px;display:block;border:1px solid #3d1a7a}.feat h3{margin:0 0 6px;color:#9ef7ff}.feat p{margin:0;color:#e6d9ff}
+@media(max-width:600px){.feat{grid-template-columns:1fr}body::after{width:40vw;opacity:.35}}
+.pm{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.pm span{border:1px solid #3d1a7a;border-radius:999px;padding:3px 12px;font-size:14px;color:#9ef7ff;background:#120634}
+footer{color:#b9a6e6;font-size:13px;text-align:center;padding:22px 16px;border-top:1px solid #3d1a7a;background:#0b0221cc}footer a{margin:0 6px}"""
 
 T = {
  "en": dict(
@@ -61,22 +68,22 @@ def svg_next(L):
          "es": ("Siguiente", "Antes de que acabe el capítulo", "Perdible: revista", "Misión secundaria cerca")}[L]
     rtl = L == "ar"; x = 186 if rtl else 14; anc = "end" if rtl else "start"
     rows = "".join('<rect x="10" y="%d" width="180" height="26" rx="6" fill="%s"/><text x="%d" y="%d" font-size="11" fill="#fff" text-anchor="%s">%s</text>' % (
-        40 + i * 32, c, x, 57 + i * 32, anc, e(s)) for i, (s, c) in enumerate(zip(t[1:], ("#b3402a", "#7a3fb0", "#1f6f8b"))))
-    return ('<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg" style="direction:ltr" role="img" aria-label="%s"><rect width="200" height="140" fill="#0e1520"/>'
-            '<text x="%d" y="26" font-size="15" font-weight="700" fill="#f2a93b" text-anchor="%s">%s</text>%s</svg>') % (e(t[0]), x, anc, e(t[0]), rows)
+        40 + i * 32, c, x, 57 + i * 32, anc, e(s)) for i, (s, c) in enumerate(zip(t[1:], ("#ff2bd6", "#7a3fd0", "#0098b0"))))
+    return ('<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg" style="direction:ltr" role="img" aria-label="%s"><rect width="200" height="140" fill="#0b0221"/>'
+            '<text x="%d" y="26" font-size="15" font-weight="700" fill="#ffd23f" text-anchor="%s">%s</text>%s</svg>') % (e(t[0]), x, anc, e(t[0]), rows)
 
 def svg_pins(L):
     t = {"en": "My note", "ar": "ملاحظتي", "es": "Mi nota"}[L]
-    return ('<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg" style="direction:ltr" role="img" aria-label="map"><rect width="200" height="140" fill="#123b4a"/>'
-            '<path d="M0 95 C40 80 60 110 100 92 S160 70 200 88 V140 H0Z" fill="#1d5a3c"/><path d="M30 0 L60 60 L45 140" stroke="#2d6f86" stroke-width="6" fill="none"/>'
-            '<g fill="#f2a93b"><circle cx="70" cy="50" r="7"/><path d="M63 52 L70 66 L77 52Z"/></g><g fill="#ff4fa3"><circle cx="140" cy="78" r="7"/><path d="M133 80 L140 94 L147 80Z"/></g>'
+    return ('<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg" style="direction:ltr" role="img" aria-label="map"><rect width="200" height="140" fill="#1a0b45"/>'
+            '<path d="M0 95 C40 80 60 110 100 92 S160 70 200 88 V140 H0Z" fill="#3d1a7a"/><path d="M30 0 L60 60 L45 140" stroke="#00e5ff" stroke-width="6" fill="none"/>'
+            '<g fill="#ffd23f"><circle cx="70" cy="50" r="7"/><path d="M63 52 L70 66 L77 52Z"/></g><g fill="#ff4fa3"><circle cx="140" cy="78" r="7"/><path d="M133 80 L140 94 L147 80Z"/></g>'
             '<rect x="96" y="18" width="88" height="34" rx="6" fill="#fff"/><text x="140" y="40" font-size="12" fill="#121820" text-anchor="middle">%s</text></svg>') % e(t)
 
 def svg_stats(L):
     t = {"en": ("Platinum", "~14 h left"), "ar": ("البلاتينيوم", "باقي ~14 ساعة"), "es": ("Platino", "~14 h restantes")}[L]
-    bars = "".join('<rect x="%d" y="%d" width="18" height="%d" rx="3" fill="%s"/>' % (110 + i * 22, 120 - h, h, "#f2a93b" if i == 3 else "#3d8bfd") for i, h in enumerate((40, 62, 78, 96)))
-    return ('<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg" style="direction:ltr" role="img" aria-label="stats"><rect width="200" height="140" fill="#0e1520"/>'
-            '<circle cx="52" cy="70" r="36" fill="none" stroke="#2b3846" stroke-width="10"/><circle cx="52" cy="70" r="36" fill="none" stroke="#f2a93b" stroke-width="10" stroke-dasharray="163 226" transform="rotate(-90 52 70)"/>'
+    bars = "".join('<rect x="%d" y="%d" width="18" height="%d" rx="3" fill="%s"/>' % (110 + i * 22, 120 - h, h, "#ffd23f" if i == 3 else "#ff2bd6") for i, h in enumerate((40, 62, 78, 96)))
+    return ('<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg" style="direction:ltr" role="img" aria-label="stats"><rect width="200" height="140" fill="#0b0221"/>'
+            '<circle cx="52" cy="70" r="36" fill="none" stroke="#3d1a7a" stroke-width="10"/><circle cx="52" cy="70" r="36" fill="none" stroke="#ff2bd6" stroke-width="10" stroke-dasharray="163 226" transform="rotate(-90 52 70)"/>'
             '<text x="52" y="76" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">72%%</text><text x="52" y="128" font-size="11" fill="#b8c4cf" text-anchor="middle">%s</text>'
             '%s<text x="155" y="18" font-size="11" fill="#b8c4cf" text-anchor="middle">%s</text></svg>') % (e(t[0]), bars, e(t[1]))
 
@@ -307,9 +314,9 @@ def render(L, slug):
     return """<!DOCTYPE html><html lang="%s" dir="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%s | GTA Guide to Platinum</title><meta name="description" content="%s"><link rel="canonical" href="%s">%s
 <meta property="og:type" content="website"><meta property="og:url" content="%s"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:image" content="%s/og.jpg"><meta property="og:site_name" content="GTA Guide to Platinum">
-<link rel="icon" type="image/png" href="/favicon.png">%s<style>%s</style></head><body>
-<header><a href="/">GTA Guide to Platinum</a><span class="lg">%s</span></header><main><p style="font-size:14px;margin:0"><a href="%s">%s</a> › %s</p><h1>%s</h1>%s
-<p style="margin-top:36px"><a href="/">%s</a></p></main>
+<link rel="icon" type="image/png" href="/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;700&family=Monoton&family=Tajawal:wght@400;700;900&display=swap">%s<style>%s</style></head><body>
+<header><a href="/">GTA Guide to Platinum</a><span class="lg">%s</span></header><main><div class="inner"><p style="font-size:14px;margin:0"><a href="%s">%s</a> › %s</p><h1>%s</h1>%s
+<p style="margin-top:36px"><a href="/">%s</a></p></div></main>
 <footer>%s<br>%s<br>%s: <bdi>%s</bdi> · <a href="mailto:%s">%s</a></footer></body></html>""" % (
         L, t["dir"], e(title), e(desc), url(L, slug), alt, url(L, slug), e(title), e(desc), SITE, ld, CSS,
         lg, home, t["home"], e(t["nav"][slug]), e(title), body, t["back"], foot, t["foot"], t["updated"], UPDATED, EMAIL, EMAIL)
