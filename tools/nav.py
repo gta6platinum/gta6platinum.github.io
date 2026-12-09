@@ -32,7 +32,6 @@ header h1{text-shadow:0 2px 12px #000a}
  .nav button{padding:6px 8px;min-width:58px}
  .nav .dk{display:none}
  footer{padding-bottom:100px}
- #donBtn{bottom:86px!important}
 }
 '''
 s=s.replace('</style>',css+'</style>',1)
