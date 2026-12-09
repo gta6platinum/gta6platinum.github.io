@@ -97,20 +97,31 @@ def svg_print(L):
             '<rect x="30" y="12" width="140" height="124" rx="6" fill="#fff"/><text x="%d" y="34" font-size="13" font-weight="700" fill="#121820" text-anchor="%s">%s</text>%s'
             '<rect x="118" y="112" width="76" height="22" rx="11" fill="#ff2bd6"/><text x="156" y="127" font-size="10" fill="#fff" text-anchor="middle">%s</text></svg>') % (e(t[1]), x if not rtl else 160, an, e(t[0]), rows, e(t[1]))
 
+def svg_radar(L):
+    t = {"en": ("3 missables left", "Ch. 1", "Ch. 3", "Cards"), "ar": ("باقي 3 تفوت", "فصل 1", "فصل 3", "بطاقات"), "es": ("Quedan 3 perdibles", "Cap. 1", "Cap. 3", "Cartas")}[L]
+    return ('<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg" style="direction:ltr" role="img" aria-label="%s"><rect width="200" height="140" fill="#0b0221"/>'
+            '<g fill="none" stroke="#3d1a7a" stroke-width="2"><circle cx="62" cy="74" r="50"/><circle cx="62" cy="74" r="32"/><circle cx="62" cy="74" r="14"/></g>'
+            '<path d="M62 74 L108 52 A50 50 0 0 0 62 24Z" fill="#ff2bd6" opacity=".35"/><circle cx="80" cy="46" r="5" fill="#ffd23f"/><circle cx="40" cy="96" r="5" fill="#ffd23f"/><circle cx="92" cy="88" r="5" fill="#ffd23f"/>'
+            '<text x="190" y="30" font-size="12" font-weight="700" fill="#ffd23f" text-anchor="end">%s</text>'
+            '<g font-size="11" fill="#fff" text-anchor="end"><text x="190" y="60">%s</text><text x="190" y="84">%s</text><text x="190" y="108">%s</text></g></svg>') % ((e(t[0]),) + tuple(e(x) for x in t))
+
 FEATS = {
- "en": [("Your Platinum route", "One ordered list: first what you can still miss in your current chapter (missable and timed things on top), then what's left in the area you're in.", svg_next),
+ "en": [("Your Platinum route", "One ordered list: first what you can still miss in your current chapter (missable and timed things on top), then the areas with the most left for you — tap one and get its list.", svg_next),
+        ("Missables radar", "Every missable and timed thing you haven't done yet, from Chapter 1 up to yours, plus missable collectibles — so nothing slips away for good.", svg_radar),
         ("Progress history & time to Platinum", "Your progress in every category, a chart of what you ticked each day, your pace, and an estimate of the days left to 100%.", svg_stats),
         ("Printable checklist", "Print or save as PDF everything you still have to do, grouped by type — handy on a second screen or on paper.", svg_print)],
- "ar": [("طريقك للبلاتينيوم", "قائمة وحدة مرتّبة: أول اللي ممكن يفوتك في فصلك الحالي (اللي يفوت واللي له وقت فوق)، وبعدها الباقي في المنطقة اللي أنت فيها.", svg_next),
+ "ar": [("طريقك للبلاتينيوم", "قائمة وحدة مرتّبة: أول اللي ممكن يفوتك في فصلك الحالي (اللي يفوت واللي له وقت فوق)، وبعدها المناطق اللي باقي لك فيها أكثر — اضغط وحدة وتطلع لك قائمتها.", svg_next),
+        ("رادار اللي يفوت", "كل شي يفوت أو له وقت وما سويته، من الفصل 1 لين فصلك، مع المقتنيات اللي تفوت — عشان ما يروح عليك شي للأبد.", svg_radar),
         ("سجل تقدّمك والوقت للبلاتينيوم", "تقدّمك في كل قسم، ورسم لكم علّمت كل يوم، وسرعتك، وتقدير للأيام الباقية للـ 100%.", svg_stats),
         ("قائمة للطباعة", "اطبع أو احفظ PDF لكل اللي باقي عليك، مقسّم حسب النوع — مفيدة على شاشة ثانية أو على ورق.", svg_print)],
- "es": [("Tu ruta al Platino", "Una sola lista ordenada: primero lo que aún puedes perderte en tu capítulo (lo perdible y lo cronometrado arriba) y luego lo que te queda en la zona donde estás.", svg_next),
+ "es": [("Tu ruta al Platino", "Una sola lista ordenada: primero lo que aún puedes perderte en tu capítulo (lo perdible y lo cronometrado arriba) y luego las zonas donde más te queda: toca una y verás su lista.", svg_next),
+        ("Radar de perdibles", "Todo lo perdible o con tiempo que aún no hiciste, del capítulo 1 al tuyo, más los coleccionables perdibles, para que nada se pierda para siempre.", svg_radar),
         ("Historial de progreso y tiempo hasta el Platino", "Tu progreso en cada categoría, un gráfico de lo que marcaste cada día, tu ritmo y una estimación de los días que faltan para el 100 %.", svg_stats),
         ("Lista para imprimir", "Imprime o guarda en PDF todo lo que te queda, agrupado por tipo: útil en una segunda pantalla o en papel.", svg_print)],
 }
-FREE = {"en": "The chapter guide, the map with your own pins, the backup code and every list stay free. The Pass only adds the three tools above.",
-        "ar": "دليل الفصول، والخريطة مع دبابيسك، وكود النسخة الاحتياطية، وكل القوائم تبقى مجانية. الباقة تضيف بس الأدوات الثلاث اللي فوق.",
-        "es": "La guía de capítulos, el mapa con tus pines, el código de copia de seguridad y todas las listas siguen gratis. El Pass solo añade las tres herramientas de arriba."}
+FREE = {"en": "The chapter guide, the map with your own pins, the backup code and every list stay free. The Pass only adds the four tools above.",
+        "ar": "دليل الفصول، والخريطة مع دبابيسك، وكود النسخة الاحتياطية، وكل القوائم تبقى مجانية. الباقة تضيف بس الأدوات الأربع اللي فوق.",
+        "es": "La guía de capítulos, el mapa con tus pines, el código de copia de seguridad y todas las listas siguen gratis. El Pass solo añade las cuatro herramientas de arriba."}
 
 METHODS = ["mada", "Apple Pay", "STC Pay", "Visa", "Mastercard"]
 
@@ -120,8 +131,8 @@ def premium(L):
     btn = ("%s" if PAY_OPEN else '<span class="buy" aria-disabled="true">%s</span>')
     if L == "en":
         return ("Platinum Pass — extra tools for the GTA 6 guide",
-                "One small payment unlocks three extra tools in the GTA Guide to Platinum checklist. The guide itself stays 100% free.",
-                '<p class="lead">The full checklist, map and every guide stay free for everyone. Platinum Pass adds three tools on top, and supports the site.</p>'
+                "One small payment unlocks four extra tools in the GTA Guide to Platinum checklist. The guide itself stays 100% free.",
+                '<p class="lead">The full checklist, map and every guide stay free for everyone. Platinum Pass adds four tools on top, and supports the site.</p>'
                 '<h2>What you get</h2>' + f +
                 '<div class="price"><b>%d SAR</b><span>one-time payment · no subscription · no renewals</span></div>' % PRICE_SAR +
                 (btn % (buy_form("en") if PAY_OPEN else "Payments open soon")) +
@@ -132,8 +143,8 @@ def premium(L):
                 '<li>Problem with a payment or activation? See the <a href="/refund/">Refund Policy</a> or <a href="/contact/">contact us</a>.</li></ul>')
     if L == "ar":
         return ("باقة البلاتينيوم — أدوات إضافية لدليل GTA 6",
-                "دفعة وحدة صغيرة تفتح لك ثلاث أدوات إضافية في قائمة GTA Guide to Platinum. الدليل نفسه يبقى مجاني 100%.",
-                '<p class="lead">القائمة الكاملة والخريطة وكل الأدلة تبقى مجانية للكل. باقة البلاتينيوم تضيف ثلاث أدوات فوقها، وتدعم الموقع.</p>'
+                "دفعة وحدة صغيرة تفتح لك أربع أدوات إضافية في قائمة GTA Guide to Platinum. الدليل نفسه يبقى مجاني 100%.",
+                '<p class="lead">القائمة الكاملة والخريطة وكل الأدلة تبقى مجانية للكل. باقة البلاتينيوم تضيف أربع أدوات فوقها، وتدعم الموقع.</p>'
                 '<h2>وش تاخذ</h2>' + f +
                 '<div class="price"><b>%d ريال</b><span>دفعة وحدة · بدون اشتراك · بدون تجديد</span></div>' % PRICE_SAR +
                 (btn % (buy_form("ar") if PAY_OPEN else "الدفع يفتح قريبًا")) +
@@ -143,8 +154,8 @@ def premium(L):
                 '<h2>معلومات تهمك</h2><ul><li>منتج رقمي، ما فيه شي ينشحن.</li><li>تقدّمك يبقى محفوظ على جهازك، والباقة ما تحتاج حساب.</li>'
                 '<li>عندك مشكلة في الدفع أو التفعيل؟ شوف <a href="/ar/refund/">سياسة الاسترجاع</a> أو <a href="/ar/contact/">تواصل معنا</a>.</li></ul>')
     return ("Platinum Pass — herramientas extra para la guía de GTA 6",
-            "Un pequeño pago único desbloquea tres herramientas extra en la lista de GTA Guide to Platinum. La guía sigue siendo 100 % gratis.",
-            '<p class="lead">La lista completa, el mapa y todas las guías siguen gratis para todos. Platinum Pass añade tres herramientas y apoya el sitio.</p>'
+            "Un pequeño pago único desbloquea cuatro herramientas extra en la lista de GTA Guide to Platinum. La guía sigue siendo 100 % gratis.",
+            '<p class="lead">La lista completa, el mapa y todas las guías siguen gratis para todos. Platinum Pass añade cuatro herramientas y apoya el sitio.</p>'
             '<h2>Qué incluye</h2>' + f +
             '<div class="price"><b>%d SAR</b><span>pago único · sin suscripción · sin renovaciones</span></div>' % PRICE_SAR +
             (btn % (buy_form("es") if PAY_OPEN else "Pagos disponibles pronto")) +
