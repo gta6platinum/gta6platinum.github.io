@@ -12,6 +12,7 @@ EMAIL = "gta6platinum@gmail.com"
 PRICE_SAR = 5
 SELLER_DOC = ""      # e.g. "FL-123456789" once Moe confirms it may be shown
 PAY_OPEN = False     # True once Moyasar checkout is live
+PAY_API = "https://pay.gta6platinum.com"   # the payment Worker (set to its real URL after deploy)
 UPDATED = "2026-12-09"
 e = lambda s: html.escape(str(s), quote=True)
 LANGS = ("en", "ar", "es")
@@ -104,16 +105,16 @@ METHODS = ["mada", "Apple Pay", "STC Pay", "Visa", "Mastercard"]
 def premium(L):
     f = "".join('<div class="feat">%s<div><h3>%s</h3><p>%s</p></div></div>' % (fn(L), e(h), e(p)) for h, p, fn in FEATS[L])
     pm = '<div class="pm">' + "".join("<span>%s</span>" % m for m in METHODS) + "</div>"
-    btn = ('<a class="buy" href="/#premium">%s</a>' if PAY_OPEN else '<span class="buy" aria-disabled="true">%s</span>')
+    btn = ("%s" if PAY_OPEN else '<span class="buy" aria-disabled="true">%s</span>')
     if L == "en":
         return ("Platinum Pass — extra tools for the GTA 6 guide",
                 "One small payment unlocks three extra tools in the GTA Guide to Platinum checklist. The guide itself stays 100% free.",
                 '<p class="lead">The full checklist, map and every guide stay free for everyone. Platinum Pass adds three tools on top, and supports the site.</p>'
                 '<h2>What you get</h2>' + f +
-                '<div class="price"><b>%d SAR</b><span>one-time payment · lifetime access · no subscription</span></div>' % PRICE_SAR +
-                (btn % ("Get Platinum Pass" if PAY_OPEN else "Payments open soon")) +
+                '<div class="price"><b>%d SAR</b><span>one-time payment · no subscription · no renewals</span></div>' % PRICE_SAR +
+                (btn % (buy_form("en") if PAY_OPEN else "Payments open soon")) +
                 '<p class="muted">Price is the final price in Saudi riyals. Paid securely through a licensed Saudi payment gateway. Accepted:</p>' + pm +
-                '<h2>How it works</h2><ol><li>Tap the button and pay on the secure payment page.</li><li>The tools unlock right away on that device, and you get an activation code by email.</li>'
+                '<h2>How it works</h2><ol><li>Tap the button and pay on the secure payment page.</li><li>You get your activation code on screen right away, and the tools unlock on that device. Save the code. Lost it? <a href="/contact/">Contact us</a> with the email you paid with and we will send it to you.</li>'
                 '<li>Use the code to unlock the same tools on up to 3 of your devices or browsers.</li></ol>'
                 '<h2>Good to know</h2><ul><li>It\'s a digital product — nothing is shipped.</li><li>Your progress is still saved on your device; the Pass doesn\'t need an account.</li>'
                 '<li>Problem with a payment or activation? See the <a href="/refund/">Refund Policy</a> or <a href="/contact/">contact us</a>.</li></ul>')
@@ -122,10 +123,10 @@ def premium(L):
                 "دفعة وحدة صغيرة تفتح لك ثلاث أدوات إضافية في قائمة GTA Guide to Platinum. الدليل نفسه يبقى مجاني 100%.",
                 '<p class="lead">القائمة الكاملة والخريطة وكل الأدلة تبقى مجانية للكل. باقة البلاتينيوم تضيف ثلاث أدوات فوقها، وتدعم الموقع.</p>'
                 '<h2>وش تاخذ</h2>' + f +
-                '<div class="price"><b>%d ريال</b><span>دفعة وحدة · مدى الحياة · بدون اشتراك</span></div>' % PRICE_SAR +
-                (btn % ("اشترِ باقة البلاتينيوم" if PAY_OPEN else "الدفع يفتح قريبًا")) +
+                '<div class="price"><b>%d ريال</b><span>دفعة وحدة · بدون اشتراك · بدون تجديد</span></div>' % PRICE_SAR +
+                (btn % (buy_form("ar") if PAY_OPEN else "الدفع يفتح قريبًا")) +
                 '<p class="muted">السعر نهائي بالريال السعودي. الدفع آمن عن طريق بوابة دفع سعودية مرخّصة. طرق الدفع:</p>' + pm +
-                '<h2>كيف تشتغل</h2><ol><li>اضغط الزر وادفع في صفحة الدفع الآمنة.</li><li>الأدوات تنفتح لك على طول في نفس الجهاز، ويوصلك كود تفعيل على إيميلك.</li>'
+                '<h2>كيف تشتغل</h2><ol><li>اضغط الزر وادفع في صفحة الدفع الآمنة.</li><li>يطلع لك كود التفعيل على الشاشة على طول، والأدوات تنفتح في نفس الجهاز. احفظ الكود. ضاع منك؟ <a href="/ar/contact/">راسلنا</a> من الإيميل اللي دفعت فيه ونرسله لك.</li>'
                 '<li>استخدم الكود وافتح نفس الأدوات على 3 أجهزة أو متصفحات لك بالكثير.</li></ol>'
                 '<h2>معلومات تهمك</h2><ul><li>منتج رقمي، ما فيه شي ينشحن.</li><li>تقدّمك يبقى محفوظ على جهازك، والباقة ما تحتاج حساب.</li>'
                 '<li>عندك مشكلة في الدفع أو التفعيل؟ شوف <a href="/ar/refund/">سياسة الاسترجاع</a> أو <a href="/ar/contact/">تواصل معنا</a>.</li></ul>')
@@ -133,10 +134,10 @@ def premium(L):
             "Un pequeño pago único desbloquea tres herramientas extra en la lista de GTA Guide to Platinum. La guía sigue siendo 100 % gratis.",
             '<p class="lead">La lista completa, el mapa y todas las guías siguen gratis para todos. Platinum Pass añade tres herramientas y apoya el sitio.</p>'
             '<h2>Qué incluye</h2>' + f +
-            '<div class="price"><b>%d SAR</b><span>pago único · acceso de por vida · sin suscripción</span></div>' % PRICE_SAR +
-            (btn % ("Conseguir Platinum Pass" if PAY_OPEN else "Pagos disponibles pronto")) +
+            '<div class="price"><b>%d SAR</b><span>pago único · sin suscripción · sin renovaciones</span></div>' % PRICE_SAR +
+            (btn % (buy_form("es") if PAY_OPEN else "Pagos disponibles pronto")) +
             '<p class="muted">El precio es final, en riales saudíes. Pago seguro a través de una pasarela de pago saudí autorizada. Aceptamos:</p>' + pm +
-            '<h2>Cómo funciona</h2><ol><li>Pulsa el botón y paga en la página de pago segura.</li><li>Las herramientas se desbloquean al momento en ese dispositivo y recibes un código de activación por correo.</li>'
+            '<h2>Cómo funciona</h2><ol><li>Pulsa el botón y paga en la página de pago segura.</li><li>Recibes tu código de activación en pantalla al momento y las herramientas se desbloquean en ese dispositivo. Guarda el código. ¿Lo perdiste? <a href="/es/contact/">Escríbenos</a> desde el correo con el que pagaste y te lo enviamos.</li>'
             '<li>Usa el código para desbloquearlas en hasta 3 de tus dispositivos o navegadores.</li></ol>'
             '<h2>A tener en cuenta</h2><ul><li>Es un producto digital; no se envía nada.</li><li>Tu progreso se sigue guardando en tu dispositivo; el Pass no necesita cuenta.</li>'
             '<li>¿Problema con un pago o la activación? Mira la <a href="/es/refund/">Política de reembolso</a> o <a href="/es/contact/">contáctanos</a>.</li></ul>')
@@ -159,11 +160,11 @@ def terms(L):
             "<h2>3. Platinum Pass</h2><ul><li>Platinum Pass is a one-time digital purchase (%d SAR) that unlocks extra tools on this site. There is no subscription and no automatic renewal.</li>"
             "<li>The price shown is the final price you pay. Payment is processed by a licensed Saudi payment gateway; we never see or store your card details.</li>"
             "<li>The Pass is a personal licence for up to 3 of your devices or browsers. It may not be resold or shared publicly.</li>"
-            "<li>Access is delivered instantly after a successful payment, plus an activation code by email.</li>"
-            "<li>We keep the purchased tools available for as long as the site operates. If we ever shut the site down within 12 months of your purchase, we will refund you.</li></ul>" % PRICE_SAR +
+            "<li>Access is delivered instantly after a successful payment, with an activation code shown on screen.</li>"
+            "<li>The Pass gives access to the tools described on the Platinum Pass page for as long as we offer them on this site. Access is not guaranteed for any fixed period. If we ever stop offering Platinum Pass, we will announce it on the site at least 30 days in advance.</li></ul>" % PRICE_SAR +
             "<h2>4. Refunds</h2><p>See the <a href=\"/refund/\">Refund Policy</a>.</p>"
             "<h2>5. Acceptable use</h2><p>Don't try to break, overload or bypass the site's payments or protections, and don't submit spam or harmful content through the suggestion form.</p>"
-            "<h2>6. Changes</h2><p>We may update these terms. The date at the bottom shows the latest version. Changes never remove features you already paid for without a refund.</p>"
+            "<h2>6. Changes</h2><p>We may update these terms. The date at the bottom shows the latest version. Changes apply from the date shown and do not affect purchases already completed under the previous version.</p>"
             "<h2>7. Law</h2><p>These terms are governed by the laws of the Kingdom of Saudi Arabia.</p>"
             "<h2>8. Contact</h2><p><a href=\"mailto:%s\">%s</a> — see <a href=\"/contact/\">Contact & Complaints</a>.</p>" % (EMAIL, EMAIL))
     if L == "ar":
@@ -174,11 +175,11 @@ def terms(L):
             "<h2>3. باقة البلاتينيوم</h2><ul><li>باقة البلاتينيوم شراء رقمي بدفعة وحدة (%d ريال) يفتح أدوات إضافية في الموقع. ما فيها اشتراك ولا تجديد تلقائي.</li>"
             "<li>السعر المعروض هو السعر النهائي اللي تدفعه. الدفع يتم عن طريق بوابة دفع سعودية مرخّصة، واحنا ما نشوف ولا نحفظ بيانات بطاقتك.</li>"
             "<li>الباقة ترخيص شخصي لـ 3 أجهزة أو متصفحات لك بالكثير، وما يجوز إعادة بيعها أو نشرها للعامة.</li>"
-            "<li>تنفتح لك الباقة على طول بعد نجاح الدفع، ويوصلك كود تفعيل على الإيميل.</li>"
-            "<li>الأدوات المشتراة تبقى متاحة طول ما الموقع شغّال. ولو قفلنا الموقع خلال 12 شهر من شرائك، نرجّع لك فلوسك.</li></ul>" % PRICE_SAR +
+            "<li>تنفتح لك الباقة على طول بعد نجاح الدفع، ويطلع لك كود التفعيل على الشاشة.</li>"
+            "<li>الباقة تعطيك الأدوات الموصوفة في صفحة باقة البلاتينيوم طول ما احنا نقدّمها في الموقع، وما نضمن مدة محددة لها. وإذا قررنا نوقف الباقة، نعلن هذا في الموقع قبلها بـ 30 يوم على الأقل.</li></ul>" % PRICE_SAR +
             "<h2>4. الاسترجاع</h2><p>شوف <a href=\"/ar/refund/\">سياسة الاسترجاع</a>.</p>"
             "<h2>5. الاستخدام المقبول</h2><p>لا تحاول تخرّب الموقع أو تضغط عليه أو تتجاوز الدفع أو الحماية، ولا ترسل رسائل مزعجة أو محتوى ضار من نموذج الاقتراحات.</p>"
-            "<h2>6. التعديلات</h2><p>ممكن نحدّث هذه الشروط، والتاريخ تحت يوضح آخر نسخة. وأي تعديل ما يشيل ميزة دفعت عليها بدون ما نرجّع لك فلوسك.</p>"
+            "<h2>6. التعديلات</h2><p>ممكن نحدّث هذه الشروط، والتاريخ تحت يوضح آخر نسخة. والتعديلات تطبّق من التاريخ المكتوب، وما تأثر على المشتريات اللي تمت قبلها.</p>"
             "<h2>7. النظام المطبّق</h2><p>تخضع هذه الشروط لأنظمة المملكة العربية السعودية.</p>"
             "<h2>8. التواصل</h2><p><a href=\"mailto:%s\">%s</a> — شوف <a href=\"/ar/contact/\">التواصل والشكاوى</a>.</p>" % (EMAIL, EMAIL))
     return ("Términos y condiciones", "Los términos para usar gta6platinum.com y comprar Platinum Pass.",
@@ -188,11 +189,11 @@ def terms(L):
         "<h2>3. Platinum Pass</h2><ul><li>Platinum Pass es una compra digital única (%d SAR) que desbloquea herramientas extra en este sitio. Sin suscripción ni renovación automática.</li>"
         "<li>El precio mostrado es el precio final. El pago lo procesa una pasarela de pago saudí autorizada; nunca vemos ni guardamos los datos de tu tarjeta.</li>"
         "<li>El Pass es una licencia personal para hasta 3 de tus dispositivos o navegadores. No se puede revender ni compartir públicamente.</li>"
-        "<li>El acceso se entrega al instante tras un pago correcto, junto con un código de activación por correo.</li>"
-        "<li>Mantenemos las herramientas compradas mientras el sitio funcione. Si cerráramos el sitio en los 12 meses siguientes a tu compra, te reembolsaremos.</li></ul>" % PRICE_SAR +
+        "<li>El acceso se entrega al instante tras un pago correcto, con un código de activación en pantalla.</li>"
+        "<li>El Pass da acceso a las herramientas descritas en la página de Platinum Pass mientras las ofrezcamos en este sitio. El acceso no está garantizado por un periodo fijo. Si dejamos de ofrecer Platinum Pass, lo anunciaremos en el sitio con al menos 30 días de antelación.</li></ul>" % PRICE_SAR +
         "<h2>4. Reembolsos</h2><p>Consulta la <a href=\"/es/refund/\">Política de reembolso</a>.</p>"
         "<h2>5. Uso aceptable</h2><p>No intentes romper, sobrecargar ni saltarte los pagos o protecciones del sitio, ni envíes spam o contenido dañino por el formulario de sugerencias.</p>"
-        "<h2>6. Cambios</h2><p>Podemos actualizar estos términos; la fecha de abajo indica la última versión. Los cambios nunca eliminan funciones que ya pagaste sin reembolso.</p>"
+        "<h2>6. Cambios</h2><p>Podemos actualizar estos términos; la fecha de abajo indica la última versión. Los cambios se aplican desde la fecha indicada y no afectan a las compras ya realizadas.</p>"
         "<h2>7. Ley aplicable</h2><p>Estos términos se rigen por las leyes del Reino de Arabia Saudí.</p>"
         "<h2>8. Contacto</h2><p><a href=\"mailto:%s\">%s</a> — ver <a href=\"/es/contact/\">Contacto y reclamaciones</a>.</p>" % (EMAIL, EMAIL))
 
@@ -287,7 +288,59 @@ def contact(L):
         "<h2>Si no quedas satisfecho</h2><p>Los clientes en Arabia Saudí también pueden contactar con el Ministerio de Comercio (llamando al 1900 o con su app oficial de reclamaciones).</p>")
 
 
-PAGES = {"premium": premium, "terms": terms, "privacy": privacy, "refund": refund, "contact": contact}
+PT = {
+ "en": dict(email="Your email (for your receipt and to recover your code)", agree="I agree to the <a href=\"/terms/\">Terms</a> and <a href=\"/refund/\">Refund Policy</a>, and I understand the digital content is delivered right after payment.",
+            buy="Pay %d SAR" % PRICE_SAR, have="Already have a code?", act="Activate on this device", wait="Please wait…",
+            err={"bad_email": "Check your email address.", "must_accept_terms": "Please tick the box first.", "country_blocked": "Sorry, payments aren't available in your country.", "rate": "Too many tries. Wait a minute.",
+                 "invalid_code": "This code isn't valid.", "device_limit": "This code is already active on 3 devices. Contact us to reset it.", "bad_code": "Codes look like PLAT-XXXX-XXXX-XXXX.", "not_paid": "We haven't received the payment yet. Wait a minute and refresh.", "default": "Something went wrong. Try again or contact us."},
+            ok="Platinum Pass is active on this device. Open the checklist to use it.", open="Open the checklist",
+            done_t="Payment received", done_d="Your Platinum Pass activation code", done_save="Save this code. Use it to unlock Platinum Pass on up to 3 of your devices.", done_wait="Checking your payment…"),
+ "ar": dict(email="إيميلك (للإيصال ولو احتجت نرجّع لك الكود)", agree="أوافق على <a href=\"/ar/terms/\">الشروط والأحكام</a> و<a href=\"/ar/refund/\">سياسة الاسترجاع</a>، وأعرف إن المحتوى الرقمي يوصلني على طول بعد الدفع.",
+            buy="ادفع %d ريال" % PRICE_SAR, have="عندك كود؟", act="فعّله على هذا الجهاز", wait="لحظة…",
+            err={"bad_email": "تأكد من الإيميل.", "must_accept_terms": "علّم على مربع الموافقة أول.", "country_blocked": "للأسف الدفع غير متاح في دولتك.", "rate": "محاولات كثيرة، انتظر دقيقة.",
+                 "invalid_code": "الكود غير صحيح.", "device_limit": "الكود مفعّل على 3 أجهزة. تواصل معنا نصفّره لك.", "bad_code": "الكود يكون بهالشكل PLAT-XXXX-XXXX-XXXX.", "not_paid": "ما وصلنا الدفع للحين. انتظر دقيقة وحدّث الصفحة.", "default": "صار خطأ. جرّب مرة ثانية أو تواصل معنا."},
+            ok="باقة البلاتينيوم مفعّلة على هذا الجهاز. افتح القائمة واستخدمها.", open="افتح القائمة",
+            done_t="وصلنا الدفع", done_d="كود تفعيل باقة البلاتينيوم حقك", done_save="احفظ هذا الكود. تقدر تفعّل فيه الباقة على 3 أجهزة لك بالكثير.", done_wait="نتأكد من الدفع…"),
+ "es": dict(email="Tu correo (para el recibo y para recuperar tu código)", agree="Acepto los <a href=\"/es/terms/\">Términos</a> y la <a href=\"/es/refund/\">Política de reembolso</a>, y entiendo que el contenido digital se entrega justo después del pago.",
+            buy="Pagar %d SAR" % PRICE_SAR, have="¿Ya tienes un código?", act="Activar en este dispositivo", wait="Un momento…",
+            err={"bad_email": "Revisa tu correo.", "must_accept_terms": "Marca la casilla primero.", "country_blocked": "Lo sentimos, los pagos no están disponibles en tu país.", "rate": "Demasiados intentos. Espera un minuto.",
+                 "invalid_code": "Este código no es válido.", "device_limit": "Este código ya está activo en 3 dispositivos. Contáctanos para reiniciarlo.", "bad_code": "Los códigos son así: PLAT-XXXX-XXXX-XXXX.", "not_paid": "Aún no hemos recibido el pago. Espera un minuto y recarga.", "default": "Algo salió mal. Inténtalo de nuevo o contáctanos."},
+            ok="Platinum Pass está activo en este dispositivo. Abre la lista para usarlo.", open="Abrir la lista",
+            done_t="Pago recibido", done_d="Tu código de activación de Platinum Pass", done_save="Guarda este código. Sirve para activar Platinum Pass en hasta 3 de tus dispositivos.", done_wait="Comprobando tu pago…"),
+}
+FORM_CSS = """<style>.pf{display:grid;gap:10px;margin:14px 0}.pf input[type=email],.pf input[type=text]{width:100%;padding:12px 14px;border-radius:10px;border:1px solid #3d1a7a;background:#0b0221;color:#fff;font:inherit}
+.pf label{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:#d9c8ff}.pf input[type=checkbox]{margin-top:5px;width:18px;height:18px;flex:none}.pmsg{min-height:1.4em;font-size:14px;color:#ffd23f}
+.code{font:700 22px/1.3 Overpass,monospace;letter-spacing:2px;background:#0b0221;border:2px dashed #ffd23f;border-radius:12px;padding:14px;text-align:center;color:#ffd23f;direction:ltr;user-select:all}</style>"""
+PAY_JS = r"""<script>(function(){var API=%s,E=%s;function dev(){var d;try{d=localStorage.getItem('gta6dev')}catch(x){}if(!d){var a=new Uint8Array(12);crypto.getRandomValues(a);d=Array.from(a,function(b){return('0'+b.toString(16)).slice(-2)}).join('');try{localStorage.setItem('gta6dev',d)}catch(x){}}return d}
+function post(p,b){return fetch(API+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j})})}
+function msg(el,e){el.textContent=(e&&E[e.error])||E['default']}
+window.__pay={dev:dev,post:post,msg:msg,activate:function(code,out,okText){out.textContent='';return post('/api/activate',{code:code,device:dev()}).then(function(j){try{localStorage.setItem('gta6pass',JSON.stringify({code:code,token:j.token}))}catch(x){}out.textContent=okText;return j}).catch(function(e){msg(out,e);throw e})}};
+var bf=document.getElementById('buyForm');if(bf)bf.addEventListener('submit',function(ev){ev.preventDefault();var m=document.getElementById('buyMsg'),b=bf.querySelector('button');b.disabled=true;m.textContent=%s;
+post('/api/checkout',{email:bf.email.value,accept:bf.accept.checked,lang:document.documentElement.lang}).then(function(j){location.href=j.url}).catch(function(e){b.disabled=false;msg(m,e)})});
+var af=document.getElementById('actForm');if(af)af.addEventListener('submit',function(ev){ev.preventDefault();__pay.activate(af.code.value.trim().toUpperCase(),document.getElementById('actMsg'),%s).catch(function(){})})})()</script>"""
+
+def pay_js(L):
+    t = PT[L]
+    return PAY_JS % (json.dumps(PAY_API), json.dumps(t["err"], ensure_ascii=False), json.dumps(t["wait"], ensure_ascii=False), json.dumps(t["ok"], ensure_ascii=False))
+
+def buy_form(L):
+    t = PT[L]
+    return (FORM_CSS + '<form id="buyForm" class="pf" novalidate><input type="email" name="email" required autocomplete="email" placeholder="%s" aria-label="%s">'
+            '<label><input type="checkbox" name="accept" required><span>%s</span></label><button class="buy" type="submit">%s</button><div class="pmsg" id="buyMsg" role="status"></div></form>'
+            '<h3>%s</h3><form id="actForm" class="pf"><input type="text" name="code" placeholder="PLAT-XXXX-XXXX-XXXX" aria-label="%s" autocomplete="off" style="direction:ltr;text-transform:uppercase">'
+            '<button class="buy" type="submit">%s</button><div class="pmsg" id="actMsg" role="status"></div></form>' % (
+                e(t["email"]), e(t["email"]), t["agree"], e(t["buy"]), e(t["have"]), e(t["have"]), e(t["act"]))) + pay_js(L)
+
+def done(L):
+    t = PT[L]
+    home = "/"
+    body = (FORM_CSS + '<p class="lead" id="dState">%s</p><div id="dBox" hidden><p>%s</p><div class="code" id="dCode"></div><p class="muted">%s</p><p class="pmsg" id="dMsg"></p>'
+            '<a class="buy" href="%s">%s</a></div>' % (e(t["done_wait"]), e(t["done_d"]), e(t["done_save"]), home, e(t["open"])) + pay_js(L) +
+            """<script>(function(){var o=new URLSearchParams(location.search).get('o')||'',st=document.getElementById('dState');var n=0;function go(){__pay.post('/api/claim',{o:o}).then(function(j){st.hidden=true;document.getElementById('dBox').hidden=false;document.getElementById('dCode').textContent=j.code;
+__pay.activate(j.code,document.getElementById('dMsg'),%s).catch(function(){})}).catch(function(e){if(e&&e.error==='not_paid'&&n++<6){setTimeout(go,5000)}else{__pay.msg(st,e)}})}go()})()</script>""" % json.dumps(t["ok"], ensure_ascii=False))
+    return (t["done_t"], t["done_d"], body)
+
+PAGES = {"premium/done": done, "premium": premium, "terms": terms, "privacy": privacy, "refund": refund, "contact": contact}
 
 
 def url(L, slug):
@@ -312,24 +365,24 @@ def render(L, slug):
                        "availability": "https://schema.org/%s" % ("InStock" if PAY_OPEN else "PreOrder")}}, ensure_ascii=False)
     home = "/" if L == "en" else "/%s/guides/" % L if L == "ar" else "/"
     return """<!DOCTYPE html><html lang="%s" dir="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>%s | GTA Guide to Platinum</title><meta name="description" content="%s"><link rel="canonical" href="%s">%s
+<title>%s | GTA Guide to Platinum</title>%s<meta name="description" content="%s"><link rel="canonical" href="%s">%s
 <meta property="og:type" content="website"><meta property="og:url" content="%s"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:image" content="%s/og.jpg"><meta property="og:site_name" content="GTA Guide to Platinum">
 <link rel="icon" type="image/png" href="/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;700&family=Monoton&family=Tajawal:wght@400;700;900&display=swap">%s<style>%s</style></head><body>
 <header><a href="/">GTA Guide to Platinum</a><span class="lg">%s</span></header><main><div class="inner"><p style="font-size:14px;margin:0"><a href="%s">%s</a> › %s</p><h1>%s</h1>%s
 <p style="margin-top:36px"><a href="/">%s</a></p></div></main>
 <footer>%s<br>%s<br>%s: <bdi>%s</bdi> · <a href="mailto:%s">%s</a></footer></body></html>""" % (
-        L, t["dir"], e(title), e(desc), url(L, slug), alt, url(L, slug), e(title), e(desc), SITE, ld, CSS,
-        lg, home, t["home"], e(t["nav"][slug]), e(title), body, t["back"], foot, t["foot"], t["updated"], UPDATED, EMAIL, EMAIL)
+        L, t["dir"], e(title), '<meta name="robots" content="noindex">' if "/" in slug else "", e(desc), url(L, slug), alt, url(L, slug), e(title), e(desc), SITE, ld, CSS,
+        lg, home, t["home"], e(t["nav"].get(slug, t["nav"]["premium"])), e(title), body, t["back"], foot, t["foot"], t["updated"], UPDATED, EMAIL, EMAIL)
 
 
 def main():
     urls = []
     for L in LANGS:
-        for slug in SLUGS:
+        for slug in SLUGS + ("premium/done",):
             d = os.path.join(ROOT, slug) if L == "en" else os.path.join(ROOT, L, slug)
             os.makedirs(d, exist_ok=True)
             open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(render(L, slug))
-            urls.append(url(L, slug))
+            if "/" not in slug: urls.append(url(L, slug))
     sm = os.path.join(ROOT, "sitemap.xml")
     s = open(sm, encoding="utf-8").read()
     today = datetime.date.today().isoformat()

@@ -138,6 +138,8 @@ async function issueFor(env, o) {
   const code = newCode();
   const lic = { code, email: order.email, order: o, invoice: order.invoice, devices: [], revoked: false, created: Date.now() };
   await env.KV.put("lic:" + code, JSON.stringify(lic));
+  const ek = "em:" + order.email, prev = JSON.parse((await env.KV.get(ek)) || "[]");
+  prev.push(code); await env.KV.put(ek, JSON.stringify(prev));
   order.code = code; order.paid = Date.now();
   await env.KV.put("order:" + o, JSON.stringify(order));
   return order;
@@ -204,6 +206,7 @@ async function admin(req, env, path) {
   const auth = req.headers.get("Authorization") || "";
   if (!env.ADMIN_TOKEN || !safeEq(auth, "Bearer " + env.ADMIN_TOKEN)) return json({ error: "forbidden" }, 403);
   const body = await readJson(req);
+  if (path === "/api/admin/by-email") return json({ codes: JSON.parse((await env.KV.get("em:" + String(body.email || "").trim().toLowerCase())) || "[]") });
   const code = String(body.code || "").toUpperCase();
   const lic = JSON.parse((await env.KV.get("lic:" + code)) || "null");
   if (!lic) return json({ error: "not_found" }, 404);

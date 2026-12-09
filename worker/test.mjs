@@ -98,3 +98,6 @@ assert.equal(last.status, 429);
 const src = await (await import("node:fs/promises")).readFile(new URL("./src/index.js", import.meta.url), "utf8");
 assert.ok(!/sk_(live|test)_[A-Za-z0-9]/.test(src));
 console.log("all worker tests passed");
+const be = await call("/api/admin/by-email", { email: "buyer@mail.com" }, { origin: "", headers: { Authorization: "Bearer adm" } });
+assert.equal(be.body.codes.length, 1);
+console.log("by-email ok");
