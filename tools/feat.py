@@ -50,16 +50,16 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")document.que
 '''
 s=s.replace('function renderNav(){',js+'function renderNav(){',1)
 TR={"🔍 Search":("🔍 بحث","🔍 Buscar"),"💾 Backup":("💾 نسخة احتياطية","💾 Copia"),
-"Search everything — card, car, code, trophy…":("ابحث في كل شي — بطاقة، سيارة، كود، تروفي…","Busca todo — carta, auto, código, trofeo…"),
+"Search everything — card, car, code, trophy…":("ابحث في كل شيء — بطاقة، سيارة، رمز، كأس…","Busca todo — carta, auto, código, trofeo…"),
 "💾 Backup your progress":("💾 احفظ تقدمك","💾 Guarda tu progreso"),
-"Your ticks live in this browser only. Save a backup to move them to another phone or browser, or to keep them safe.":("علاماتك محفوظة في هالمتصفح بس. سوّ نسخة احتياطية عشان تنقلها لجوال أو متصفح ثاني، أو عشان ما تضيع.","Tus marcas viven solo en este navegador. Guarda una copia para pasarlas a otro móvil o navegador, o para no perderlas."),
-"⬇️ Download backup file":("⬇️ تنزيل ملف النسخة","⬇️ Descargar archivo"),"📋 Copy backup code":("📋 نسخ كود النسخة","📋 Copiar código"),
-"Restore: pick a backup file or paste a code.":("الاسترجاع: اختر ملف النسخة أو الصق الكود.","Restaurar: elige el archivo o pega el código."),
-"Paste backup code here":("الصق كود النسخة هنا","Pega el código aquí"),"♻️ Restore":("♻️ استرجاع","♻️ Restaurar"),
-"Type at least 2 letters.":("اكتب حرفين على الأقل.","Escribe al menos 2 letras."),"Nothing found.":("ما لقيت شي.","No se encontró nada."),
-"Backup file downloaded.":("نزل ملف النسخة.","Archivo descargado."),"Backup code copied — keep it somewhere safe.":("انسخ الكود — احفظه بمكان آمن.","Código copiado — guárdalo en un lugar seguro."),
-"Select the code in the box and copy it.":("حدد الكود في المربع وانسخه.","Selecciona el código y cópialo."),"Paste a code or pick a file first.":("الصق كود أو اختر ملف أول.","Pega un código o elige un archivo primero."),
-"That code isn't valid.":("الكود غير صحيح.","Ese código no es válido."),"That file isn't a valid backup.":("الملف مو نسخة صحيحة.","Ese archivo no es una copia válida.")}
+"Your ticks live in this browser only. Save a backup to move them to another phone or browser, or to keep them safe.":("علاماتك محفوظة في هذا المتصفح فقط. أنشئ نسخة احتياطية لتنقلها إلى هاتف أو متصفح آخر، أو كي لا تضيع.","Tus marcas viven solo en este navegador. Guarda una copia para pasarlas a otro móvil o navegador, o para no perderlas."),
+"⬇️ Download backup file":("⬇️ تنزيل ملف النسخة","⬇️ Descargar archivo"),"📋 Copy backup code":("📋 نسخ رمز النسخة","📋 Copiar código"),
+"Restore: pick a backup file or paste a code.":("الاسترجاع: اختر ملف النسخة أو الصق الرمز.","Restaurar: elige el archivo o pega el código."),
+"Paste backup code here":("الصق رمز النسخة هنا","Pega el código aquí"),"♻️ Restore":("♻️ استرجاع","♻️ Restaurar"),
+"Type at least 2 letters.":("اكتب حرفين على الأقل.","Escribe al menos 2 letras."),"Nothing found.":("لم يُعثر على شيء.","No se encontró nada."),
+"Backup file downloaded.":("نُزِّل ملف النسخة.","Archivo descargado."),"Backup code copied — keep it somewhere safe.":("نُسخ الرمز — احفظه في مكان آمن.","Código copiado — guárdalo en un lugar seguro."),
+"Select the code in the box and copy it.":("حدّد الرمز في المربع وانسخه.","Selecciona el código y cópialo."),"Paste a code or pick a file first.":("الصق رمزاً أو اختر ملفاً أولاً.","Pega un código o elige un archivo primero."),
+"That code isn't valid.":("الرمز غير صحيح.","Ese código no es válido."),"That file isn't a valid backup.":("الملف ليس نسخة صحيحة.","Ese archivo no es una copia válida.")}
 dm=re.search(r'var DT=(\{.*?\});\nfunction T\(',s,re.S);DT=json.loads(dm.group(1))
 for k,(a,e) in TR.items(): DT['ar'][k]=a;DT['es'][k]=e
 s=s.replace(dm.group(1),json.dumps(DT,ensure_ascii=False,separators=(',',':')).replace('</','<\\/'),1)

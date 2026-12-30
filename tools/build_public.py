@@ -19,9 +19,9 @@ open('index.html','w').write(s)
 # --- footer translations (public-only strings) ---
 import json
 s=open('index.html').read()
-FT={"Map pins & the full checklist link to ":("دبابيس الخريطة والقائمة الكاملة مربوطة بموقع ","Los pines del mapa y la lista completa enlazan a "),
+FT={"Map pins & the full checklist link to ":("دبابيس الخريطة والقائمة الكاملة مرتبطة بموقع ","Los pines del mapa y la lista completa enlazan a "),
 " — go show them some love.":(" — ادعموهم بزيارة."," — pásate a darles apoyo."),
-"© 2026 GTA Guide to Platinum (our code, text & design). Videos © their creators. Official site: ":("© 2026 GTA Guide to Platinum (الكود والنصوص والتصميم لنا). الفيديوهات © لأصحابها. الموقع الرسمي: ","© 2026 GTA Guide to Platinum (nuestro código, textos y diseño). Videos © sus creadores. Sitio oficial: "),
+"© 2026 GTA Guide to Platinum (our code, text & design). Videos © their creators. Official site: ":("© 2026 GTA Guide to Platinum (الشيفرة البرمجية والنصوص والتصميم ملك لنا). مقاطع الفيديو © لأصحابها. الموقع الرسمي: ","© 2026 GTA Guide to Platinum (nuestro código, textos y diseño). Videos © sus creadores. Sitio oficial: "),
 "Platinum Pass":("باقة البلاتينيوم","Platinum Pass"),"Terms & Conditions":("الشروط والأحكام","Términos y condiciones"),"Privacy Policy":("سياسة الخصوصية","Política de privacidad"),"Refund Policy":("سياسة الاسترجاع","Política de reembolso"),"Contact & Complaints":("التواصل والشكاوى","Contacto y reclamaciones"),
 ". Fan-made, not affiliated with Rockstar Games or GTABase.":(". دليل من صنع معجب، غير تابع لـ Rockstar Games ولا GTABase.",". Hecho por fans, sin relación con Rockstar Games ni GTABase.")}
 i=s.index('var DT=')+7;j=s.index(';\nfunction T(',i);DT=json.loads(s[i:j])
@@ -74,7 +74,7 @@ _css=('<style>#seoGuides{max-width:860px;margin:0 auto;padding:16px 16px 130px;f
  '#seoGuides .gl a:hover{border-color:#f2a93b}</style>')
 nav=(_css+'<nav id="seoGuides" aria-label="Guides">'
  '<section dir="ltr" lang="en"><h2>GTA 6 location guides</h2><div class="gl">'+''.join(_en)+'</div></section>'
- '<section dir="rtl" lang="ar"><h2>أدلة GTA 6 بالعربي</h2><div class="gl">'+''.join(_ar)+'</div></section>'
+ '<section dir="rtl" lang="ar"><h2>أدلة GTA 6 بالعربية</h2><div class="gl">'+''.join(_ar)+'</div></section>'
  '</nav><script>(function(){try{if((localStorage.getItem("gta6lang")||"")==="ar"){var n=document.getElementById("seoGuides");n.insertBefore(n.children[1],n.children[0])}}catch(e){}})()</script>')
 s=open('index.html').read();i=s.rindex('</body>');s=s[:i]+nav+'\n'+s[i:];open('index.html','w').write(s)
 # --- lighter page: move the ar/es translations out of index.html; only the visitor's language is loaded ---

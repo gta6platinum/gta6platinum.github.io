@@ -49,11 +49,11 @@ UI = {
                chapter="Chapter %s", trophy="Trophy", grade="Grade", how="How to unlock", garage="Garage", loc="Location", price="Price",
                get="How to get it", all_guides="All guides"),
     "ar": dict(pin="مكانه على الخريطة", photo="تصوير: ", track="تابعها في القائمة المجانية ←",
-               saves="القائمة تحفظ تقدّمك على جوالك، وتشتغل بالعربي والإنجليزي والإسباني، وفيها كل المقتنيات الثانية.",
-               open="افتح القائمة الكاملة ←", more="أدلة GTA 6 ثانية:", home="الرئيسية", updated="آخر تحديث",
-               credit="الأماكن والصور بأسماء أصحابها في GTABase · مجاني وبدون إعلانات", other="English", cards="بطاقة",
-               chapter="الفصل %s", trophy="التروفي", grade="الدرجة", how="طريقة الحصول عليه", garage="الكراج", loc="المكان", price="السعر",
-               get="كيف تاخذه", all_guides="كل الأدلة"),
+               saves="تحفظ القائمة تقدّمك على هاتفك، وتعمل بالعربية والإنجليزية والإسبانية، وفيها كل المقتنيات الأخرى.",
+               open="افتح القائمة الكاملة ←", more="أدلة GTA 6 أخرى:", home="الرئيسية", updated="آخر تحديث",
+               credit="الأماكن والصور منسوبة إلى أصحابها في GTABase · مجاني وبلا إعلانات", other="English", cards="بطاقة",
+               chapter="الفصل %s", trophy="الكأس", grade="الدرجة", how="طريقة الحصول عليه", garage="المرآب", loc="المكان", price="السعر",
+               get="كيف تحصل عليه", all_guides="كل الأدلة"),
 }
 GR = {"en": {"P": "Platinum", "G": "Gold", "S": "Silver", "B": "Bronze"},
       "ar": {"P": "بلاتيني", "G": "ذهبي", "S": "فضي", "B": "برونزي"}}
@@ -82,28 +82,28 @@ def sub(group, name):
 SIMPLE = [
     ("meteorites", "Luxury watches, treasure & hidden items", "Meteorites", "Meteorite Locations",
      "Every meteorite in GTA 6 with its exact map pin. Meteorites don't count toward 100% completion, but they sell for good money early on.",
-     "أماكن النيازك", "كل نيزك في GTA 6 ومكانه بالضبط على الخريطة. النيازك ما تنحسب في الـ 100%، بس تنباع بفلوس حلوة من بدري."),
+     "أماكن النيازك", "كل نيزك في GTA 6 ومكانه الدقيق على الخريطة. لا تُحتسب النيازك في الـ 100%، لكنها تُباع بمبالغ جيدة منذ بداية اللعبة."),
     ("luxury-watches", "Luxury watches, treasure & hidden items", "Luxury Watches", "Luxury Watch Locations",
      "All luxury watches in GTA 6 and where to find them — several are inside safes or are key valuables in robberies like Hit Kingpin Bowling.",
-     "أماكن الساعات الفاخرة", "كل الساعات الفاخرة في GTA 6 ووين تلقاها. بعضها داخل خزنات، وبعضها من الغنائم الأساسية في سرقات مثل Hit Kingpin Bowling."),
+     "أماكن الساعات الفاخرة", "كل الساعات الفاخرة في GTA 6 وأين تجدها. بعضها داخل خزنات، وبعضها من الغنائم الأساسية في سرقات مثل Hit Kingpin Bowling."),
     ("hidden-packages", "Luxury watches, treasure & hidden items", "Hidden Package", "Hidden Package Locations",
      "Every hidden package in GTA 6, each with a map pin so you can grab them in order.",
-     "أماكن المخابئ (Hidden Packages)", "كل المخابئ في GTA 6، ولكل واحد دبوسه على الخريطة عشان تجمعها بالترتيب."),
+     "أماكن المخابئ (Hidden Packages)", "كل المخابئ في GTA 6، ولكل منها دبوسه على الخريطة لتجمعها بالترتيب."),
     ("cocaine-flamingos", "Luxury watches, treasure & hidden items", "Cocaine Flamingos", "Cocaine Flamingo Locations",
      "Every mapped cocaine flamingo in GTA 6. Shoot the ones with a black-and-white beak to get the cocaine inside — 100 of the 125 count for 100% completion, and 50 unlock the Inflatable Flamingo cheat.",
-     "أماكن فلامنقو الكوكايين", "كل فلامنقو كوكايين مثبّت في GTA 6. اضرب اللي منقاره أبيض وأسود ويطلع لك الكوكايين. تحتاج 100 من 125 للـ 100%، و50 تفتح لك غش Inflatable Flamingo."),
+     "أماكن طيور فلامنغو الكوكايين", "كل طيور فلامنغو الكوكايين المؤكدة في GTA 6. اضرب الطائر ذا المنقار الأبيض والأسود ليظهر لك الكوكايين. تحتاج إلى 100 من 125 للـ 100%، و50 منها تفتح لك غش Inflatable Flamingo."),
     ("scoop-containers", "Luxury watches, treasure & hidden items", "SCOOP Containers", "SCOOP Container Locations",
      "All SCOOP containers in GTA 6 with exact map pins.",
-     "أماكن حاويات SCOOP", "كل حاويات SCOOP في GTA 6 مع أماكنها بالضبط."),
+     "أماكن حاويات SCOOP", "كل حاويات SCOOP في GTA 6 مع أماكنها الدقيقة."),
     ("unique-weapons", "Unique weapons", "Unique Weapons", "Unique Weapon Locations",
      "Every unique (collectible) weapon in GTA 6. Weapons count toward 100% completion, so this list is worth clearing.",
-     "أماكن الأسلحة الفريدة", "كل الأسلحة الفريدة (المقتنيات) في GTA 6. الأسلحة تنحسب في الـ 100%، فتستاهل تخلصها."),
+     "أماكن الأسلحة الفريدة", "كل الأسلحة الفريدة (المقتنيات) في GTA 6. تُحتسب الأسلحة في الـ 100%، لذا يستحق جمعها العناء."),
     ("standout-vehicles", "Standout vehicles", "Standout Vehicles", "Standout Vehicle Locations",
      "Every standout vehicle in GTA 6 with where it spawns. Discovering vehicles also unlocks the Whip It Good trophy.",
-     "أماكن السيارات المميزة", "كل سيارة مميزة في GTA 6 ووين تطلع. اكتشاف السيارات يفتح لك تروفي Whip It Good."),
+     "أماكن السيارات المميزة", "كل سيارة مميزة في GTA 6 وأين تظهر. اكتشاف السيارات يفتح لك كأس Whip It Good."),
     ("magazines-and-books", "Magazines, books & comics", "Magazines & Books", "Magazine & Book Locations",
      "All magazines and books in GTA 6 with map pins, including the ones that become missable when a chapter ends.",
-     "أماكن المجلات والكتب", "كل المجلات والكتب في GTA 6 مع أماكنها، ومنها اللي تفوتك إذا خلص الفصل."),
+     "أماكن المجلات والكتب", "كل المجلات والكتب في GTA 6 مع أماكنها، ومنها ما يفوتك إذا انتهى الفصل."),
     ("stunt-jumps", "Stunts", "Stunt Jumps", "Stunt Jump Locations",
      "Every stunt jump in GTA 6 with its map pin.", "أماكن القفزات الاستعراضية", "كل قفزة استعراضية في GTA 6 مع مكانها."),
     ("under-the-bridge", "Stunts", "Under the Bridge", "Under the Bridge Locations",
@@ -117,7 +117,7 @@ SIMPLE = [
     ("drone-races", "Races & ranges", "Drone Races", "Drone Race Locations",
      "All drone races in GTA 6 with map pins.", "أماكن سباقات الدرون", "كل سباقات الدرون في GTA 6 مع أماكنها."),
     ("banks", "Robberies", "Banks", "Bank Robbery Locations",
-     "Every bank you can rob in GTA 6.", "أماكن البنوك اللي تنسرق", "كل بنك تقدر تسرقه في GTA 6."),
+     "Every bank you can rob in GTA 6.", "أماكن البنوك القابلة للسرقة", "كل بنك يمكنك سرقته في GTA 6."),
     ("illegal-operations", "Robberies", "Illegal Operations", "Illegal Operation (Gang Hit) Locations",
      "All illegal operations and gang hits in GTA 6, including the Kolt & Associates jobs from Chapter 2.",
      "أماكن العمليات غير القانونية", "كل العمليات غير القانونية وهجمات العصابات في GTA 6، ومنها عمليات Kolt & Associates في الفصل 2."),
@@ -163,7 +163,7 @@ def build(L):
                 "GTA 6 %s — all %d with map pins and photos. Free GTA 6 checklist that saves your progress." % (kw, n), items(lst), lead)
         else:
             add(slug, kwa, "%s في GTA 6 — كل الـ %d" % (kwa, n),
-                "%s في GTA 6: كل الـ %d مع مكانها على الخريطة وصورها. قائمة مجانية بالعربي تحفظ تقدّمك." % (kwa, n), items(lst), leada)
+                "%s في GTA 6: كل الـ %d مع مكانها على الخريطة وصورها. قائمة مجانية بالعربية تحفظ تقدّمك." % (kwa, n), items(lst), leada)
 
     hoops = [g for g in FULL if "Basketball" in g[0]][0][1][0][1]
     if L == "en":
@@ -172,8 +172,8 @@ def build(L):
             items(hoops), "Every basketball hoop in GTA 6. You need 90 of the 100 for 100% completion.")
     else:
         add("basketball-hoops", "أماكن سلال كرة السلة", "أماكن سلال كرة السلة في GTA 6 — كل الـ %d" % len(hoops),
-            "كل سلال كرة السلة في GTA 6 (%d) مع أماكنها. تحتاج 90 من 100 للـ 100%%." % len(hoops),
-            items(hoops), "كل سلة كرة سلة في GTA 6. تحتاج 90 من الـ 100 للـ 100%.")
+            "كل سلال كرة السلة في GTA 6 (%d) مع أماكنها. تحتاج إلى 90 من 100 للـ 100%%." % len(hoops),
+            items(hoops), "كل سلة كرة سلة في GTA 6. تحتاج إلى 90 من الـ 100 للـ 100%.")
 
     mc = sub("Magazines, books & comics", "Comics") + sub("Magazines, books & comics", "Book Swaps")
     if L == "en":
@@ -225,8 +225,8 @@ def build(L):
             "".join(cb), "GTA 6 has %d collectible cards across %d sets. %d card spots are mapped (some cards turn up in more than one place). Some cards are missable: the Starlet Motel ones lock after Chapter 2." % (nc, len(SETS), nl))
     else:
         add("collectible-cards", "أماكن البطاقات", "أماكن بطاقات GTA 6 — كل الـ %d بطاقة في %d مجموعة (%d مكان معروف)" % (nc, len(SETS), nl),
-            "كل بطاقات GTA 6 حسب المجموعة — %d بطاقة في %d مجموعة، ومنها بطاقات Starlet Motel اللي تفوتك." % (nc, len(SETS)),
-            "".join(cb), "في GTA 6 فيه %d بطاقة في %d مجموعة. عندنا %d مكان معروف للبطاقات (بعض البطاقات تطلع في أكثر من مكان). بعض البطاقات تفوتك: بطاقات Starlet Motel تنقفل بعد الفصل 2." % (nc, len(SETS), nl))
+            "كل بطاقات GTA 6 حسب المجموعة — %d بطاقة في %d مجموعة، ومنها بطاقات Starlet Motel القابلة للفوات." % (nc, len(SETS)),
+            "".join(cb), "في GTA 6 توجد %d بطاقة في %d مجموعة. لدينا %d مكاناً معروفاً للبطاقات (تظهر بعض البطاقات في أكثر من مكان). وبعض البطاقات قد تفوتك: بطاقات Starlet Motel تُقفل بعد الفصل 2." % (nc, len(SETS), nl))
 
     # Trophies
     tb = ["<table><tr><th>%s</th><th>%s</th><th>%s</th></tr>" % (u["trophy"], u["grade"], u["how"])]
@@ -238,9 +238,9 @@ def build(L):
             "The full GTA 6 trophy list: all %d trophies with how to unlock each one, including the hidden and missable ones." % len(TROPHIES),
             "".join(tb), "Every GTA 6 trophy and how to get it. Use the checklist to tick them off as you go.")
     else:
-        add("trophies", "قائمة التروفيات", "قائمة تروفيات GTA 6 — كل الـ %d تروفي وطريقة الحصول عليها" % len(TROPHIES),
-            "قائمة تروفيات GTA 6 كاملة بالعربي: كل الـ %d تروفي وطريقة كل واحد، ومنها المخفية واللي تفوتك." % len(TROPHIES),
-            "".join(tb), "كل تروفي في GTA 6 وطريقة الحصول عليه. علّم عليها في القائمة وأنت تلعب.")
+        add("trophies", "قائمة الكؤوس", "قائمة كؤوس GTA 6 — كل الـ %d كأساً وطريقة الحصول عليها" % len(TROPHIES),
+            "قائمة كؤوس GTA 6 كاملة بالعربية: كل الـ %d كأساً وطريقة كل منها، ومنها المخفية وما قد يفوتك." % len(TROPHIES),
+            "".join(tb), "كل كأس في GTA 6 وطريقة الحصول عليها. ضع عليها علامة في القائمة وأنت تلعب.")
 
     # Missables
     mb = []
@@ -256,9 +256,9 @@ def build(L):
             "Every missable in GTA 6 by chapter: cards, meditations, garages and trophies that lock forever once a chapter ends.",
             "".join(mb), "GTA 6 has no mission replay, so some things are gone for good once you move on. Here is everything to clear before each chapter ends.")
     else:
-        add("missables", "الأشياء اللي تفوتك", "الأشياء اللي تفوتك في GTA 6 — فصل بفصل",
-            "كل شي يفوتك في GTA 6 حسب الفصل: بطاقات وتأملات وكراجات وتروفيات تنقفل للأبد إذا خلص الفصل.",
-            "".join(mb), "GTA 6 ما فيه إعادة مهمات، فبعض الأشياء تروح عليك للأبد إذا كملت. هذا كل شي لازم تخلصه قبل نهاية كل فصل.")
+        add("missables", "الأشياء القابلة للفوات", "الأشياء التي قد تفوتك في GTA 6 — فصلاً بفصل",
+            "كل ما قد يفوتك في GTA 6 حسب الفصل: بطاقات وتأملات ومرائب وكؤوس تُقفل إلى الأبد إذا انتهى الفصل.",
+            "".join(mb), "لا توجد إعادة للمهمات في GTA 6، لذا قد تفوتك بعض الأشياء إلى الأبد إذا تقدّمت. هذا كل ما يجب أن تُنهيه قبل نهاية كل فصل.")
 
     # Story missions
     sb = []
@@ -273,7 +273,7 @@ def build(L):
             "".join(sb), "Every main story mission in GTA 6, in order, split by chapter.")
     else:
         add("story-missions", "قائمة مهمات القصة", "مهمات قصة GTA 6 — القائمة الكاملة لكل الـ %d مهمة بالترتيب" % nm,
-            "قائمة مهمات قصة GTA 6 كاملة بالترتيب، فصل بفصل (%d مهمة)." % nm,
+            "قائمة مهمات قصة GTA 6 كاملة بالترتيب، فصلاً بفصل (%d مهمة)." % nm,
             "".join(sb), "كل مهمات القصة الرئيسية في GTA 6 بالترتيب، مقسّمة حسب الفصل.")
 
     # Garages
@@ -287,9 +287,9 @@ def build(L):
             "Every garage in GTA 6 with location, price and how to unlock it. Each garage you buy adds parking space.",
             "".join(gb), "Every garage in GTA 6, what it costs and how to unlock it.")
     else:
-        add("garages", "أماكن الكراجات", "كل كراجات GTA 6 — أماكنها وأسعارها وطريقة فتحها",
-            "كل كراج في GTA 6 مع مكانه وسعره وطريقة فتحه. كل كراج تشتريه يزيد لك مكان سيارة.",
-            "".join(gb), "كل كراج في GTA 6، كم سعره، وكيف تفتحه.")
+        add("garages", "أماكن المرائب", "كل مرائب GTA 6 — أماكنها وأسعارها وطريقة فتحها",
+            "كل مرآب في GTA 6 مع مكانه وسعره وطريقة فتحه. كل مرآب تشتريه يضيف لك مكاناً لسيارة.",
+            "".join(gb), "كل مرآب في GTA 6، وكم سعره، وكيف تفتحه.")
     # Safe & door codes
     cdb = ["<table><tr><th>%s</th><th>%s</th><th>%s</th></tr>" % (("Code", "Where", "Notes") if L == "en" else ("الرمز", "المكان", "ملاحظات"))]
     for c in CODES:
@@ -300,9 +300,9 @@ def build(L):
             "Every known GTA 6 safe code and keypad door code: Kingpin Bowling 0300, Brooks Boatworks 6823, La Cascara 6969 and more.",
             "".join(cdb), "Every safe and keypad code found in GTA 6 so far. Store, bank and jewelry safes change every robbery — look for a note or screen nearby.")
     else:
-        add("safe-codes", "رموز الخزنات والأبواب", "كل رموز خزنات وأبواب GTA 6 (%d رمز)" % len(CODES),
+        add("safe-codes", "رموز الخزنات والأبواب", "كل رموز خزنات وأبواب GTA 6 (%d رمزاً)" % len(CODES),
             "كل رموز الخزنات والأبواب المعروفة في GTA 6: Kingpin Bowling 0300 و Brooks Boatworks 6823 و La Cascara 6969 وغيرها.",
-            "".join(cdb), "كل رموز الخزنات والأبواب المعروفة في GTA 6. خزنات المحلات والبنوك والمجوهرات يتغير رمزها كل سرقة — دوّر ورقة أو شاشة قريبة.")
+            "".join(cdb), "كل رموز الخزنات والأبواب المعروفة في GTA 6. يتغير رمز خزنات المتاجر والبنوك والمجوهرات في كل سرقة — ابحث عن ورقة أو شاشة قريبة.")
 
     # Meditation spots
     mdb = ["<ol>"]
@@ -314,9 +314,9 @@ def build(L):
             "Every GTA 6 meditation spot for the Positive Mental Attitude trophy: 10 locations, 18 meditations, and which ones need both Jason and Lucia.",
             "".join(mdb), "Meditate at every spot for the Positive Mental Attitude trophy. Most spots count once for Jason and once for Lucia; 100% needs 15 of 18.")
     else:
-        add("meditation-spots", "أماكن التأمل", "كل أماكن التأمل في GTA 6 — 18 تأمل في 10 أماكن",
-            "كل أماكن التأمل في GTA 6 لتروفي Positive Mental Attitude: 10 أماكن و18 تأمل، واللي منها تحتاج Jason و Lucia.",
-            "".join(mdb), "تأمل في كل مكان عشان تاخذ تروفي Positive Mental Attitude. أغلب الأماكن تنحسب مرة لـ Jason ومرة لـ Lucia، والـ 100% تحتاج 15 من 18.")
+        add("meditation-spots", "أماكن التأمل", "كل أماكن التأمل في GTA 6 — 18 تأملاً في 10 أماكن",
+            "كل أماكن التأمل في GTA 6 لكأس Positive Mental Attitude: 10 أماكن و18 تأملاً، وما يحتاج منها إلى Jason و Lucia.",
+            "".join(mdb), "تأمّل في كل مكان لتحصل على كأس Positive Mental Attitude. تُحتسب أغلب الأماكن مرة لـ Jason ومرة لـ Lucia، وتحتاج الـ 100% إلى 15 من 18.")
 
     # Side missions (Strangers & Freaks)
     smb = []
@@ -332,9 +332,9 @@ def build(L):
             "Every GTA 6 side mission (Strangers & Freaks) with where it starts, which chapter, missable warnings and which 8 count for the trophy.",
             "".join(smb), "Every side questline in GTA 6, in the order they open, with where each one starts and what you can miss.")
     else:
-        add("side-missions", "المهمات الجانبية", "كل المهمات الجانبية في GTA 6 — Strangers & Freaks ووين تبدأ",
-            "كل مهمات GTA 6 الجانبية (Strangers & Freaks): وين تبدأ، أي فصل، اللي تفوتك، والـ 8 اللي تنحسب للتروفي.",
-            "".join(smb), "كل سلاسل المهمات الجانبية في GTA 6 بترتيب فتحها، مع مكان بداية كل وحدة واللي ممكن يفوتك.")
+        add("side-missions", "المهمات الجانبية", "كل المهمات الجانبية في GTA 6 — Strangers & Freaks وأين تبدأ",
+            "كل مهمات GTA 6 الجانبية (Strangers & Freaks): أين تبدأ، وفي أي فصل، وما قد يفوتك، والـ 8 التي تُحتسب للكأس.",
+            "".join(smb), "كل سلاسل المهمات الجانبية في GTA 6 بترتيب فتحها، مع مكان بداية كل منها وما قد يفوتك.")
 
     # All vehicles
     vb = ["<table><tr><th>%s</th><th>%s</th><th>%s</th></tr>" % (("Vehicle", "Class / maker", "Based on") if L == "en" else ("المركبة", "الفئة / الشركة", "مأخوذة من"))]
@@ -346,12 +346,12 @@ def build(L):
             "The full GTA 6 vehicle list: all %d cars, bikes, boats, planes and helicopters with class, maker and the real car each is based on." % len(VALL),
             "".join(vb), "Every vehicle in GTA 6, sorted by class, with the real-life model it's based on and where to find the special ones.")
     else:
-        add("all-vehicles", "كل المركبات", "كل مركبات GTA 6 — %d سيارة ودباب وقارب وطيارة" % len(VALL),
-            "قائمة مركبات GTA 6 كاملة: كل الـ %d سيارة ودباب وقارب وطيارة مع الفئة والشركة والسيارة الحقيقية المأخوذة منها." % len(VALL),
+        add("all-vehicles", "كل المركبات", "كل مركبات GTA 6 — %d بين سيارة ودراجة نارية وقارب وطائرة" % len(VALL),
+            "قائمة مركبات GTA 6 كاملة: كل الـ %d سيارة ودراجة نارية وقارب وطائرة مع الفئة والشركة والمركبة الحقيقية المأخوذة منها." % len(VALL),
             "".join(vb), "كل مركبة في GTA 6 مرتبة حسب الفئة، مع الموديل الحقيقي المأخوذة منه ومكان المميزة منها.")
 
     # All weapons
-    wb2 = ["<table><tr><th>%s</th><th>%s</th><th>%s</th></tr>" % (("Weapon", "Class / maker", "How to get") if L == "en" else ("السلاح", "الفئة / الشركة", "كيف تاخذه"))]
+    wb2 = ["<table><tr><th>%s</th><th>%s</th><th>%s</th></tr>" % (("Weapon", "Class / maker", "How to get") if L == "en" else ("السلاح", "الفئة / الشركة", "كيف تحصل عليه"))]
     for w in sorted(WALL, key=lambda x: (x[2], x[1])):
         wb2.append("<tr><td><b>%s</b></td><td>%s</td><td>%s</td></tr>" % (e(w[1]), e(w[2] + (" · " + w[4] if w[4] else "")), e(tr(w[9])) if len(w) > 9 and w[9] else ""))
     wb2.append("</table>")
@@ -360,9 +360,9 @@ def build(L):
             "The full GTA 6 weapon list: all %d weapons including unique variants, with the shop or spot where each one is found." % len(WALL),
             "".join(wb2), "Every weapon in GTA 6 — standard guns and unique variants — with the shop or spot for each one.")
     else:
-        add("all-weapons", "كل الأسلحة", "كل أسلحة GTA 6 — %d سلاح والنسخ الفريدة ووين تلقاها" % len(WALL),
-            "قائمة أسلحة GTA 6 كاملة: كل الـ %d سلاح مع النسخ الفريدة، والمحل أو المكان اللي تلقى فيه كل واحد." % len(WALL),
-            "".join(wb2), "كل سلاح في GTA 6 — العادية والنسخ الفريدة — مع المحل أو المكان لكل واحد.")
+        add("all-weapons", "كل الأسلحة", "كل أسلحة GTA 6 — %d سلاحاً والنسخ الفريدة وأين تجدها" % len(WALL),
+            "قائمة أسلحة GTA 6 كاملة: كل الـ %d سلاحاً مع النسخ الفريدة، والمتجر أو المكان الذي تجد فيه كلاً منها." % len(WALL),
+            "".join(wb2), "كل سلاح في GTA 6 — العادية والنسخ الفريدة — مع المتجر أو المكان لكل منها.")
     return P
 
 
@@ -404,10 +404,10 @@ for L in ("en", "ar"):
     hub = "<ul>" + "".join('<li><a href="%s"><b>%s</b></a><span class="d">%s</span></li>' % (url(L, s), e(h), e(dd)) for s, k, h, dd, b in P) + "</ul>"
     hub_intro = '<p class="lead">%s</p><a class="cta" href="/">%s</a>' % (
         e("Pick a guide below, or open the interactive checklist to track everything at once." if L == "en"
-          else "اختر الدليل اللي تبيه، أو افتح القائمة التفاعلية وتابع كل شي مرة وحدة."), u["track"])
-    title = "Every GTA 6 Collectible & Trophy Guide" if L == "en" else "كل أدلة GTA 6 بالعربي: المقتنيات والتروفيات"
+          else "اختر الدليل الذي تريده، أو افتح القائمة التفاعلية وتابع كل شيء دفعة واحدة."), u["track"])
+    title = "Every GTA 6 Collectible & Trophy Guide" if L == "en" else "كل أدلة GTA 6 بالعربية: المقتنيات والكؤوس"
     desc = ("All GTA 6 collectible location guides in one place — meteorites, cards, watches, weapons, WAiNK, trophies and missables." if L == "en"
-            else "كل أدلة أماكن المقتنيات في GTA 6 بمكان واحد — النيازك والبطاقات والساعات والأسلحة وWAiNK والتروفيات والأشياء اللي تفوتك.")
+            else "كل أدلة أماكن المقتنيات في GTA 6 بمكان واحد — النيازك والبطاقات والساعات والأسلحة وWAiNK والكؤوس والأشياء التي قد تفوتك.")
     P.append(("guides", u["all_guides"], title, desc, hub_intro + hub))
     for slug, kw, h1, dsc, body in P:
         d = os.path.join(base, slug)

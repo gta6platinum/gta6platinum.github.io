@@ -37,7 +37,7 @@ header h1{text-shadow:0 2px 12px #000a}
 s=s.replace('</style>',css+'</style>',1)
 s=s.replace('<div class="tabs" id="tabs"></div></header>','<div class="tabs" id="tabs"></div></header><nav class="nav" id="nav"></nav><div class="sheet" id="sheet" hidden><div class="sc" id="sheetc"></div></div>',1)
 SH={"ch2":"Chapter","cards":"Cards","wink":"WAiNK","med":"Meditate","trophy":"Trophies","weap":"Weapons","cars":"Cars","garage":"Garage","more":"More finds","full":"Checklist","codes":"Codes","sum":"Totals"}
-AR={"Chapter":"الفصل","Cards":"البطاقات","WAiNK":"WAiNK","Meditate":"تأمل","Trophies":"التروفيات","Weapons":"الأسلحة","Cars":"السيارات","Garage":"الكراج","More finds":"مقتنيات","Checklist":"القائمة","Codes":"الأكواد","Totals":"المجموع","More":"المزيد"}
+AR={"Chapter":"الفصل","Cards":"البطاقات","WAiNK":"WAiNK","Meditate":"تأمل","Trophies":"الكؤوس","Weapons":"الأسلحة","Cars":"السيارات","Garage":"المرآب","More finds":"مقتنيات","Checklist":"القائمة","Codes":"الرموز","Totals":"المجموع","More":"المزيد"}
 ES={"Chapter":"Capítulo","Cards":"Cartas","WAiNK":"WAiNK","Meditate":"Meditar","Trophies":"Trofeos","Weapons":"Armas","Cars":"Autos","Garage":"Garaje","More finds":"Más","Checklist":"Lista","Codes":"Códigos","Totals":"Totales","More":"Más"}
 old='function renderTabs(){document.getElementById("tabs").innerHTML='
 assert old in s

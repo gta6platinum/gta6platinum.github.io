@@ -49,10 +49,10 @@ T = {
   seller="GTA Guide to Platinum is run by a Saudi freelancer working under a Saudi freelance document (freelance.sa)",
  ),
  "ar": dict(
-  dir="rtl", home="الرئيسية", back="ارجع للدليل المجاني", lang_name="العربية",
+  dir="rtl", home="الرئيسية", back="العودة إلى الدليل المجاني", lang_name="العربية",
   nav={"premium": "باقة البلاتينيوم", "terms": "الشروط والأحكام", "privacy": "سياسة الخصوصية", "refund": "سياسة الاسترجاع", "contact": "التواصل والشكاوى"},
   updated="آخر تحديث", foot="موقع معجبين غير رسمي، وغير تابع لـ <bdi>Rockstar Games</bdi> ولا <bdi>Take-Two Interactive</bdi>.",
-  seller="يدير موقع <bdi>GTA Guide to Platinum</bdi> مستقل سعودي يعمل بوثيقة عمل حر من منصة العمل الحر",
+  seller="يدير موقع <bdi>GTA Guide to Platinum</bdi> مستقلٌّ سعودي يعمل بوثيقة عمل حر صادرة من منصة العمل الحر",
  ),
  "es": dict(
   dir="ltr", home="Inicio", back="Volver a la guía gratuita", lang_name="Español",
@@ -65,7 +65,7 @@ T = {
 # --- simple illustrations for the three features (no game art) ---
 def svg_next(L):
     t = {"en": ("Next up", "Finish before chapter ends", "Missable: magazine", "Side mission nearby"),
-         "ar": ("خطوتك الجاية", "خلّصها قبل نهاية الفصل", "تفوتك: مجلة", "مهمة جانبية قريبة"),
+         "ar": ("خطوتك التالية", "أنهِها قبل نهاية الفصل", "قد تفوتك: مجلة", "مهمة جانبية قريبة"),
          "es": ("Siguiente", "Antes de que acabe el capítulo", "Perdible: revista", "Misión secundaria cerca")}[L]
     rtl = L == "ar"; x = 186 if rtl else 14; anc = "end" if rtl else "start"
     rows = "".join('<rect x="10" y="%d" width="180" height="26" rx="6" fill="%s"/><text x="%d" y="%d" font-size="11" fill="#fff" text-anchor="%s">%s</text>' % (
@@ -81,7 +81,7 @@ def svg_pins(L):
             '<rect x="96" y="18" width="88" height="34" rx="6" fill="#fff"/><text x="140" y="40" font-size="12" fill="#121820" text-anchor="middle">%s</text></svg>') % e(t)
 
 def svg_stats(L):
-    t = {"en": ("Platinum", "~14 h left"), "ar": ("البلاتينيوم", "باقي ~14 ساعة"), "es": ("Platino", "~14 h restantes")}[L]
+    t = {"en": ("Platinum", "~14 h left"), "ar": ("البلاتينيوم", "متبقٍّ ~14 ساعة"), "es": ("Platino", "~14 h restantes")}[L]
     bars = "".join('<rect x="%d" y="%d" width="18" height="%d" rx="3" fill="%s"/>' % (110 + i * 22, 120 - h, h, "#ffd23f" if i == 3 else "#ff2bd6") for i, h in enumerate((40, 62, 78, 96)))
     return ('<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg" style="direction:ltr" role="img" aria-label="stats"><rect width="200" height="140" fill="#0b0221"/>'
             '<circle cx="52" cy="70" r="36" fill="none" stroke="#3d1a7a" stroke-width="10"/><circle cx="52" cy="70" r="36" fill="none" stroke="#ff2bd6" stroke-width="10" stroke-dasharray="163 226" transform="rotate(-90 52 70)"/>'
@@ -89,7 +89,7 @@ def svg_stats(L):
             '%s<text x="155" y="18" font-size="11" fill="#b8c4cf" text-anchor="middle">%s</text></svg>') % (e(t[0]), bars, e(t[1]))
 
 def svg_sets(L):
-    t = {"en": ("Card sets", "Flamingos", "Narcos", "Swingers", "2 to go"), "ar": ("مجموعات البطاقات", "Flamingos", "Narcos", "Swingers", "باقي 2"), "es": ("Colecciones", "Flamingos", "Narcos", "Swingers", "Faltan 2")}[L]
+    t = {"en": ("Card sets", "Flamingos", "Narcos", "Swingers", "2 to go"), "ar": ("مجموعات البطاقات", "Flamingos", "Narcos", "Swingers", "متبقٍّ 2"), "es": ("Colecciones", "Flamingos", "Narcos", "Swingers", "Faltan 2")}[L]
     rtl = L == "ar"; x = 190 if rtl else 10; an = "end" if rtl else "start"
     rows = ""
     for i, (nm, p) in enumerate(zip(t[1:4], (92, 70, 45))):
@@ -102,7 +102,7 @@ def svg_sets(L):
             e(t[0]), x, an, e(t[0]), rows, 10 if rtl else 128, 41 if rtl else 159, e(t[4]))
 
 def svg_radar(L):
-    t = {"en": ("3 missables left", "Ch. 1", "Ch. 3", "Cards"), "ar": ("باقي 3 تفوت", "فصل 1", "فصل 3", "بطاقات"), "es": ("Quedan 3 perdibles", "Cap. 1", "Cap. 3", "Cartas")}[L]
+    t = {"en": ("3 missables left", "Ch. 1", "Ch. 3", "Cards"), "ar": ("3 قابلة للفوات متبقية", "الفصل 1", "الفصل 3", "بطاقات"), "es": ("Quedan 3 perdibles", "Cap. 1", "Cap. 3", "Cartas")}[L]
     return ('<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg" style="direction:ltr" role="img" aria-label="%s"><rect width="200" height="140" fill="#0b0221"/>'
             '<g fill="none" stroke="#3d1a7a" stroke-width="2"><circle cx="62" cy="74" r="50"/><circle cx="62" cy="74" r="32"/><circle cx="62" cy="74" r="14"/></g>'
             '<path d="M62 74 L108 52 A50 50 0 0 0 62 24Z" fill="#ff2bd6" opacity=".35"/><circle cx="80" cy="46" r="5" fill="#ffd23f"/><circle cx="40" cy="96" r="5" fill="#ffd23f"/><circle cx="92" cy="88" r="5" fill="#ffd23f"/>'
@@ -114,17 +114,17 @@ FEATS = {
         ("Missables radar", "Every missable and timed thing you haven't done yet, from Chapter 1 up to yours, plus missable collectibles — so nothing slips away for good.", svg_radar),
         ("Progress history & time to Platinum", "Your progress in every category, a chart of what you ticked each day, your pace, and an estimate of the days left to 100%.", svg_stats),
         ("Card set tracker", "The card sets closest to complete come first, with exactly which cards you still need in each, where to find them and the reward for finishing the set.", svg_sets)],
- "ar": [("طريقك للبلاتينيوم", "قائمة وحدة مرتّبة: أول اللي ممكن يفوتك في فصلك الحالي (اللي يفوت واللي له وقت فوق)، وبعدها المناطق اللي باقي لك فيها أكثر — اضغط وحدة وتطلع لك قائمتها.", svg_next),
-        ("رادار اللي يفوت", "كل شي يفوت أو له وقت وما سويته، من الفصل 1 لين فصلك، مع المقتنيات اللي تفوت — عشان ما يروح عليك شي للأبد.", svg_radar),
-        ("سجل تقدّمك والوقت للبلاتينيوم", "تقدّمك في كل قسم، ورسم لكم علّمت كل يوم، وسرعتك، وتقدير للأيام الباقية للـ 100%.", svg_stats),
-        ("متتبّع مجموعات البطاقات", "مجموعات البطاقات الأقرب للاكتمال أول، مع البطاقات الناقصة في كل مجموعة بالضبط، ووين تلقاها، وجائزة إكمال المجموعة.", svg_sets)],
+ "ar": [("طريقك إلى البلاتينيوم", "قائمة واحدة مرتّبة: أولاً ما قد يفوتك في فصلك الحالي (ما يفوت وما له وقت محدد في الأعلى)، ثم المناطق التي بقي لك فيها أكثر — اضغط أيّاً منها لتظهر لك قائمتها.", svg_next),
+        ("رادار ما قد يفوتك", "كل ما يفوت أو له وقت محدد ولم تُنجزه، من الفصل 1 حتى فصلك الحالي، مع المقتنيات القابلة للفوات — كي لا يفوتك شيء إلى الأبد.", svg_radar),
+        ("سجل تقدّمك والوقت حتى البلاتينيوم", "تقدّمك في كل قسم، ورسم بياني لما أنجزته كل يوم، وسرعتك، وتقدير للأيام المتبقية حتى الـ 100%.", svg_stats),
+        ("متتبّع مجموعات البطاقات", "مجموعات البطاقات الأقرب إلى الاكتمال أولاً، مع البطاقات الناقصة في كل مجموعة بالتحديد، وأين تجدها، وجائزة إكمال المجموعة.", svg_sets)],
  "es": [("Tu ruta al Platino", "Una sola lista ordenada: primero lo que aún puedes perderte en tu capítulo (lo perdible y lo cronometrado arriba) y luego las zonas donde más te queda: toca una y verás su lista.", svg_next),
         ("Radar de perdibles", "Todo lo perdible o con tiempo que aún no hiciste, del capítulo 1 al tuyo, más los coleccionables perdibles, para que nada se pierda para siempre.", svg_radar),
         ("Historial de progreso y tiempo hasta el Platino", "Tu progreso en cada categoría, un gráfico de lo que marcaste cada día, tu ritmo y una estimación de los días que faltan para el 100 %.", svg_stats),
         ("Seguimiento de colecciones de cartas", "Primero las colecciones más cerca de completarse, con las cartas exactas que te faltan en cada una, dónde encontrarlas y la recompensa por completarla.", svg_sets)],
 }
 FREE = {"en": "The chapter guide, the map with your own pins, the backup code and every list stay free. The Pass only adds the four tools above.",
-        "ar": "دليل الفصول، والخريطة مع دبابيسك، وكود النسخة الاحتياطية، وكل القوائم تبقى مجانية. الباقة تضيف بس الأدوات الأربع اللي فوق.",
+        "ar": "دليل الفصول، والخريطة مع دبابيسك، ورمز النسخة الاحتياطية، وكل القوائم تبقى مجانية. الباقة تضيف الأدوات الأربع المذكورة أعلاه فقط.",
         "es": "La guía de capítulos, el mapa con tus pines, el código de copia de seguridad y todas las listas siguen gratis. El Pass solo añade las cuatro herramientas de arriba."}
 
 METHODS = ["PayPal", "Visa", "Mastercard"]
@@ -147,16 +147,16 @@ def premium(L):
                 '<li>Problem with a payment or activation? See the <a href="/refund/">Refund Policy</a> or <a href="/contact/">contact us</a>.</li></ul>')
     if L == "ar":
         return ("باقة البلاتينيوم — أدوات إضافية لدليل GTA 6",
-                "دفعة وحدة صغيرة تفتح لك أربع أدوات إضافية في قائمة GTA Guide to Platinum. الدليل نفسه يبقى مجاني 100%.",
-                '<p class="lead">القائمة الكاملة والخريطة وكل الأدلة تبقى مجانية للكل. باقة البلاتينيوم تضيف أربع أدوات فوقها، وتدعم الموقع.</p>'
-                '<h2>وش تاخذ</h2>' + f +
-                '<div class="price"><b>%s$</b><span>دفعة وحدة · بدون اشتراك · بدون تجديد</span></div>' % PRICE_USD +
-                (btn % (buy_form("ar") if PAY_OPEN else "الدفع يفتح قريبًا")) +
-                '<p class="muted">السعر نهائي بالدولار الأمريكي. الدفع آمن عن طريق PayPal، بحسابك في PayPal أو ببطاقة إذا PayPal يتيحها في دولتك:</p>' + pm +
-                '<h2>كيف تشتغل</h2><ol><li>اضغط الزر وادفع في صفحة الدفع الآمنة.</li><li>يطلع لك كود التفعيل على الشاشة على طول، والأدوات تنفتح في نفس الجهاز. احفظ الكود. ضاع منك؟ <a href="/ar/contact/">راسلنا</a> من الإيميل اللي دفعت فيه ونرسله لك.</li>'
-                '<li>استخدم الكود وافتح نفس الأدوات على 3 أجهزة أو متصفحات لك بالكثير.</li></ol>'
-                '<h2>معلومات تهمك</h2><ul><li>منتج رقمي، ما فيه شي ينشحن.</li><li>تقدّمك يبقى محفوظ على جهازك، والباقة ما تحتاج حساب.</li>'
-                '<li>عندك مشكلة في الدفع أو التفعيل؟ شوف <a href="/ar/refund/">سياسة الاسترجاع</a> أو <a href="/ar/contact/">تواصل معنا</a>.</li></ul>')
+                "دفعة واحدة صغيرة تفتح لك أربع أدوات إضافية في قائمة GTA Guide to Platinum. ويبقى الدليل نفسه مجانياً 100%.",
+                '<p class="lead">القائمة الكاملة والخريطة وكل الأدلة تبقى مجانية للجميع. وتضيف باقة البلاتينيوم أربع أدوات إليها، وتدعم الموقع.</p>'
+                '<h2>ماذا تحصل عليه</h2>' + f +
+                '<div class="price"><b>%s$</b><span>دفعة واحدة · بلا اشتراك · بلا تجديد</span></div>' % PRICE_USD +
+                (btn % (buy_form("ar") if PAY_OPEN else "يُفتح الدفع قريبًا")) +
+                '<p class="muted">السعر نهائي بالدولار الأمريكي. الدفع آمن عن طريق PayPal، بحسابك في PayPal أو ببطاقة إن كان PayPal يتيحها في دولتك:</p>' + pm +
+                '<h2>كيف تعمل</h2><ol><li>اضغط الزر وادفع في صفحة الدفع الآمنة.</li><li>يظهر لك رمز التفعيل على الشاشة فوراً، وتُفتح الأدوات على الجهاز نفسه. احفظ الرمز. أضعته؟ <a href="/ar/contact/">راسلنا</a> من البريد الإلكتروني الذي دفعت به ونرسله إليك.</li>'
+                '<li>استخدم الرمز لتفتح الأدوات نفسها على 3 أجهزة أو متصفحات لك كحدٍّ أقصى.</li></ol>'
+                '<h2>معلومات تهمك</h2><ul><li>منتج رقمي، لا يُشحن فيه شيء.</li><li>يبقى تقدّمك محفوظاً على جهازك، ولا تحتاج الباقة إلى حساب.</li>'
+                '<li>لديك مشكلة في الدفع أو التفعيل؟ راجع <a href="/ar/refund/">سياسة الاسترجاع</a> أو <a href="/ar/contact/">تواصل معنا</a>.</li></ul>')
     return ("Platinum Pass — herramientas extra para la guía de GTA 6",
             "Un pequeño pago único desbloquea cuatro herramientas extra en la lista de GTA Guide to Platinum. La guía sigue siendo 100 % gratis.",
             '<p class="lead">La lista completa, el mapa y todas las guías siguen gratis para todos. Platinum Pass añade cuatro herramientas y apoya el sitio.</p>'
@@ -197,18 +197,18 @@ def terms(L):
     if L == "ar":
         return ("الشروط والأحكام", "شروط استخدام gta6platinum.com وشراء باقة البلاتينيوم.",
             "<p>%s باستخدامك <bdi>gta6platinum.com</bdi> أنت توافق على هذه الشروط.</p>" % S +
-            "<h2>1. الدليل المجاني</h2><p>الدليل والقائمة والخريطة وصفحات الأماكن مجانية. نجمعها من أدلة اللاعبين وبحثنا الخاص، وممكن يكون فيها أخطاء أو أشياء ناقصة. استخدمها على مسؤوليتك، وما نتحمل مسؤولية أي تقدّم ضايع أو مقتنيات أو تروفيات فاتتك في لعبتك.</p>"
-            "<h2>2. موقع معجبين غير رسمي</h2><p>الموقع غير تابع لـ Rockstar Games ولا Take-Two Interactive ولا معتمد منهم. Grand Theft Auto وGTA علامات تجارية لهم. بيانات الخريطة والصور منسوبة لمصادرها.</p>"
-            "<h2>3. باقة البلاتينيوم</h2><ul><li>باقة البلاتينيوم شراء رقمي بدفعة وحدة (%s دولار أمريكي) يفتح أدوات إضافية في الموقع. ما فيها اشتراك ولا تجديد تلقائي.</li>"
-            "<li>السعر المعروض هو السعر النهائي اللي تدفعه. الدفع يتم عن طريق PayPal، واحنا ما نشوف ولا نحفظ بيانات بطاقتك ولا دخولك في PayPal.</li>"
-            "<li>الباقة ترخيص شخصي لـ 3 أجهزة أو متصفحات لك بالكثير، وما يجوز إعادة بيعها أو نشرها للعامة.</li>"
-            "<li>تنفتح لك الباقة على طول بعد نجاح الدفع، ويطلع لك كود التفعيل على الشاشة.</li>"
-            "<li>الباقة تعطيك الأدوات الموصوفة في صفحة باقة البلاتينيوم طول ما احنا نقدّمها في الموقع، وما نضمن مدة محددة لها. وإذا قررنا نوقف الباقة، نعلن هذا في الموقع قبلها بـ 30 يوم على الأقل.</li></ul>" % PRICE_USD +
-            "<h2>4. الاسترجاع</h2><p>شوف <a href=\"/ar/refund/\">سياسة الاسترجاع</a>.</p>"
-            "<h2>5. الاستخدام المقبول</h2><p>لا تحاول تخرّب الموقع أو تضغط عليه أو تتجاوز الدفع أو الحماية، ولا ترسل رسائل مزعجة أو محتوى ضار من نموذج الاقتراحات.</p>"
-            "<h2>6. التعديلات</h2><p>ممكن نحدّث هذه الشروط، والتاريخ تحت يوضح آخر نسخة. والتعديلات تطبّق من التاريخ المكتوب، وما تأثر على المشتريات اللي تمت قبلها.</p>"
+            "<h2>1. الدليل المجاني</h2><p>الدليل والقائمة والخريطة وصفحات الأماكن مجانية. نجمعها من أدلة اللاعبين وبحثنا الخاص، وقد تحتوي على أخطاء أو نواقص. استخدمها على مسؤوليتك، ولا نتحمل مسؤولية أي تقدّم ضائع أو مقتنيات أو كؤوس فاتتك في لعبتك.</p>"
+            "<h2>2. موقع معجبين غير رسمي</h2><p>الموقع غير تابع لـ Rockstar Games ولا Take-Two Interactive ولا معتمد منهم. Grand Theft Auto وGTA علامات تجارية لهم. بيانات الخريطة والصور منسوبة إلى مصادرها.</p>"
+            "<h2>3. باقة البلاتينيوم</h2><ul><li>باقة البلاتينيوم شراء رقمي بدفعة واحدة (%s دولار أمريكي) يفتح أدوات إضافية في الموقع. وليس فيها اشتراك ولا تجديد تلقائي.</li>"
+            "<li>السعر المعروض هو السعر النهائي الذي تدفعه. ويتم الدفع عن طريق PayPal، ونحن لا نرى بيانات بطاقتك ولا بيانات دخولك إلى PayPal ولا نحفظها.</li>"
+            "<li>الباقة ترخيص شخصي لـ 3 أجهزة أو متصفحات لك كحدٍّ أقصى، ولا يجوز إعادة بيعها أو نشرها للعامة.</li>"
+            "<li>تُفتح لك الباقة فور نجاح الدفع، ويظهر لك رمز التفعيل على الشاشة.</li>"
+            "<li>تمنحك الباقة الأدوات الموصوفة في صفحة باقة البلاتينيوم ما دمنا نقدّمها في الموقع، ولا نضمن لها مدة محددة. وإن قررنا إيقاف الباقة، نعلن ذلك في الموقع قبله بـ 30 يوماً على الأقل.</li></ul>" % PRICE_USD +
+            "<h2>4. الاسترجاع</h2><p>راجع <a href=\"/ar/refund/\">سياسة الاسترجاع</a>.</p>"
+            "<h2>5. الاستخدام المقبول</h2><p>لا تحاول تخريب الموقع أو إثقاله أو تجاوز الدفع أو الحماية، ولا ترسل رسائل مزعجة أو محتوى ضاراً عبر نموذج الاقتراحات.</p>"
+            "<h2>6. التعديلات</h2><p>قد نحدّث هذه الشروط، ويوضح التاريخ أدناه آخر نسخة. وتُطبَّق التعديلات من التاريخ المكتوب، ولا تؤثر في المشتريات التي تمت قبله.</p>"
             "<h2>7. النظام المطبّق</h2><p>تخضع هذه الشروط لأنظمة المملكة العربية السعودية.</p>"
-            "<h2>8. التواصل</h2><p><a href=\"mailto:%s\">%s</a> — شوف <a href=\"/ar/contact/\">التواصل والشكاوى</a>.</p>" % (EMAIL, EMAIL))
+            "<h2>8. التواصل</h2><p><a href=\"mailto:%s\">%s</a> — راجع <a href=\"/ar/contact/\">التواصل والشكاوى</a>.</p>" % (EMAIL, EMAIL))
     return ("Términos y condiciones", "Los términos para usar gta6platinum.com y comprar Platinum Pass.",
         "<p>%s Al usar gta6platinum.com aceptas estos términos.</p>" % S +
         "<h2>1. La guía gratuita</h2><p>La guía, la lista, el mapa y las páginas de ubicaciones son gratis. Se basan en guías de jugadores y en nuestra propia investigación y pueden contener errores u omisiones. Úsalas bajo tu criterio; no somos responsables de progreso perdido ni de coleccionables o trofeos perdidos en tu partida.</p>"
@@ -238,16 +238,16 @@ def privacy(L):
             "<h2>How long we keep it</h2><p>Purchase records are kept for as long as the law requires for financial records; suggestions are deleted once handled.</p>"
             "<h2>Your rights</h2><p>Under Saudi Arabia's Personal Data Protection Law you can ask what we hold about you, ask us to correct it, or ask us to delete it (except records we must keep by law). Email <a href=\"mailto:%s\">%s</a>.</p>" % (EMAIL, EMAIL))
     if L == "ar":
-        return ("سياسة الخصوصية", "وش يحفظ gta6platinum.com عنك، ووش ما يحفظ.",
+        return ("سياسة الخصوصية", "ما الذي يحفظه gta6platinum.com عنك، وما الذي لا يحفظه.",
             "<p>%s نجمع أقل قدر ممكن من البيانات.</p>" % seller(L) +
-            "<h2>اللي يبقى على جهازك</h2><p>تقدّمك في القائمة ولغتك وفصلك تنحفظ في متصفحك (التخزين المحلي)، وما تنرسل لنا. إذا مسحت بيانات المتصفح تنمسح.</p>"
-            "<h2>اللي يوصلنا</h2><ul><li><b>الاقتراحات:</b> إذا استخدمت نموذج «قول لنا»، يوصلنا النص والرابط اللي تكتبه. لا تكتب فيه معلومات شخصية.</li>"
-            "<li><b>شراء باقة البلاتينيوم:</b> إيميلك، ورقم عملية الدفع، والمبلغ والتاريخ، وحالة التفعيل (وكم جهاز مفعّل). نستخدمها بس عشان نسلّمك الباقة ونرجّعها لك، ونعالج الاسترجاع، ونحفظ السجلات اللي يطلبها النظام.</li>"
-            "<li><b>بيانات البطاقة:</b> تدخلها بس في صفحة الدفع حقت PayPal، واحنا ما نشوف ولا نحفظ أرقام البطاقات ولا دخولك في PayPal.</li></ul>"
-            "<h2>الخدمات اللي نستخدمها</h2><p>الموقع مستضاف على GitHub Pages ويستخدم خطوط Google، فممكن هذه الخدمات تشوف عنوان IP حقك لما تفتح الصفحة. والدفع يتم عن طريق PayPal ويخضع لسياسة الخصوصية حقتهم. والروابط لديسكورد أو يوتيوب أو غيرها تخضع لسياساتهم.</p>"
-            "<h2>بدون إعلانات ولا تتبّع</h2><p>ما نشغّل إعلانات ولا أدوات تتبّع ولا ملفات تعريف إعلانية، وما نبيع بياناتك أبدًا.</p>"
-            "<h2>مدة الحفظ</h2><p>سجلات الشراء تنحفظ المدة اللي يطلبها النظام للسجلات المالية، والاقتراحات تنحذف بعد ما نتعامل معها.</p>"
-            "<h2>حقوقك</h2><p>حسب نظام حماية البيانات الشخصية في المملكة، تقدر تطلب تعرف وش نحفظ عنك، أو تصحيحه، أو حذفه (إلا السجلات اللي النظام يلزمنا نحفظها). راسلنا على <a href=\"mailto:%s\">%s</a>.</p>" % (EMAIL, EMAIL))
+            "<h2>ما يبقى على جهازك</h2><p>يُحفظ تقدّمك في القائمة ولغتك وفصلك في متصفحك (التخزين المحلي)، ولا تُرسل إلينا. وإن مسحت بيانات المتصفح فإنها تُمسح.</p>"
+            "<h2>ما يصل إلينا</h2><ul><li><b>الاقتراحات:</b> إن استخدمت نموذج «أخبرنا»، يصلنا النص والرابط اللذان تكتبهما. لا تكتب فيه معلومات شخصية.</li>"
+            "<li><b>شراء باقة البلاتينيوم:</b> بريدك الإلكتروني، ورقم عملية الدفع، والمبلغ والتاريخ، وحالة التفعيل (وعدد الأجهزة المفعّلة). نستخدمها فقط لنسلّمك الباقة ونستعيدها لك، ونعالج الاسترجاع، ونحفظ السجلات التي يتطلبها النظام.</li>"
+            "<li><b>بيانات البطاقة:</b> تُدخلها فقط في صفحة الدفع الخاصة بـ PayPal، ونحن لا نرى أرقام البطاقات ولا بيانات دخولك إلى PayPal ولا نحفظها.</li></ul>"
+            "<h2>الخدمات التي نستخدمها</h2><p>الموقع مستضاف على GitHub Pages ويستخدم خطوط Google، لذا قد ترى هذه الخدمات عنوان IP الخاص بك عندما تفتح الصفحة. ويتم الدفع عن طريق PayPal ويخضع لسياسة الخصوصية الخاصة بها. أما الروابط إلى ديسكورد أو يوتيوب أو غيرهما فتخضع لسياساتها.</p>"
+            "<h2>بلا إعلانات ولا تتبّع</h2><p>لا نشغّل إعلانات ولا أدوات تتبّع ولا ملفات تعريف إعلانية، ولا نبيع بياناتك أبدًا.</p>"
+            "<h2>مدة الحفظ</h2><p>تُحفظ سجلات الشراء المدة التي يتطلبها النظام للسجلات المالية، وتُحذف الاقتراحات بعد أن نتعامل معها.</p>"
+            "<h2>حقوقك</h2><p>وفق نظام حماية البيانات الشخصية في المملكة، يمكنك أن تطلب معرفة ما نحفظه عنك، أو تصحيحه، أو حذفه (باستثناء السجلات التي يُلزمنا النظام بحفظها). راسلنا على <a href=\"mailto:%s\">%s</a>.</p>" % (EMAIL, EMAIL))
     return ("Política de privacidad", "Qué guarda gta6platinum.com sobre ti y qué no.",
         "<p>%s Recogemos lo mínimo posible.</p>" % seller(L) +
         "<h2>Lo que se queda en tu dispositivo</h2><p>Tu progreso, idioma y capítulo se guardan en el almacenamiento local de tu navegador. No nos llegan. Si borras los datos del navegador, se eliminan.</p>"
@@ -272,13 +272,13 @@ def refund(L):
             "<p>When a refund is made, the Pass is deactivated on all devices.</p>" % (EMAIL, EMAIL))
     if L == "ar":
         return ("سياسة الاسترجاع", "متى وكيف تسترجع مبلغ باقة البلاتينيوم.",
-            "<p>باقة البلاتينيوم منتج رقمي يوصلك على طول، فالاسترجاع فيه يختلف شوي عن المنتجات اللي تنشحن.</p>"
-            "<h2>تسترجع المبلغ كامل إذا خلال 7 أيام من الشراء:</h2><ul><li>الباقة ما انفتحت، وما قدرنا نحلها خلال 3 أيام عمل من رسالتك؛</li>"
-            "<li>انخصم منك مرتين أو مبلغ غلط (الخصم المكرر يرجع دائمًا)؛</li><li>الأدوات ما تشتغل مثل الموصوف في <a href=\"/ar/premium/\">صفحة باقة البلاتينيوم</a> وما قدرنا نصلحها.</li></ul>"
-            "<h2>متى ما نقدر نرجّع</h2><p>إذا انفعّلت الباقة والأدوات تشتغل مثل الموصوف، ما نرجّع المبلغ لمجرد تغيير الرأي، لأن المحتوى الرقمي وصلك كامل لحظة الشراء. وتوافق على هذا في صفحة الدفع.</p>"
-            "<h2>كيف تطلب</h2><ol><li>راسلنا على <a href=\"mailto:%s\">%s</a> بالإيميل اللي دفعت فيه ورقم عملية الدفع (موجود في الإيصال).</li>"
-            "<li>نرد عليك خلال يومين عمل.</li><li>المبلغ يرجع عن طريق PayPal لنفس الحساب أو البطاقة اللي دفعت فيها. غالبًا يطلع في PayPal خلال أيام، والبطاقة ممكن تاخذ أطول حسب البنك.</li></ol>"
-            "<p>لما يتم الاسترجاع، تنلغي الباقة من كل الأجهزة.</p>" % (EMAIL, EMAIL))
+            "<p>باقة البلاتينيوم منتج رقمي يصلك فوراً، لذا يختلف الاسترجاع فيه قليلاً عن المنتجات التي تُشحن.</p>"
+            "<h2>تسترجع المبلغ كاملاً إن حدث خلال 7 أيام من الشراء أيٌّ مما يلي:</h2><ul><li>لم تُفتح الباقة، ولم نتمكن من حل المشكلة خلال 3 أيام عمل من رسالتك؛</li>"
+            "<li>خُصم منك مرتين أو خُصم مبلغ خاطئ (يُردّ الخصم المكرر دائمًا)؛</li><li>لا تعمل الأدوات كما هو موصوف في <a href=\"/ar/premium/\">صفحة باقة البلاتينيوم</a> ولم نتمكن من إصلاحها.</li></ul>"
+            "<h2>متى لا يمكننا الاسترجاع</h2><p>إن فُعّلت الباقة وكانت الأدوات تعمل كما هو موصوف، فلا نردّ المبلغ لمجرد تغيير الرأي، لأن المحتوى الرقمي وصلك كاملاً لحظة الشراء. وأنت توافق على ذلك في صفحة الدفع.</p>"
+            "<h2>كيف تطلب</h2><ol><li>راسلنا على <a href=\"mailto:%s\">%s</a> من البريد الإلكتروني الذي دفعت به، مع رقم عملية الدفع (الموجود في الإيصال).</li>"
+            "<li>نرد عليك خلال يومَي عمل.</li><li>يُعاد المبلغ عن طريق PayPal إلى الحساب أو البطاقة نفسها التي دفعت بها. وغالبًا يظهر في PayPal خلال أيام، وقد تستغرق البطاقة مدة أطول حسب البنك.</li></ol>"
+            "<p>عند إتمام الاسترجاع، تُلغى الباقة من جميع الأجهزة.</p>" % (EMAIL, EMAIL))
     return ("Política de reembolso", "Cuándo y cómo recuperar el pago de Platinum Pass.",
         "<p>Platinum Pass es un producto digital que se entrega al instante, así que los reembolsos funcionan algo distinto que con productos físicos.</p>"
         "<h2>Reembolso completo si, en los 7 días siguientes a la compra:</h2><ul><li>el Pass no se desbloqueó y no podemos arreglarlo en 3 días hábiles desde tu mensaje;</li>"
@@ -301,11 +301,11 @@ def contact(L):
     if L == "ar":
         return ("التواصل والشكاوى", "كيف تتواصل مع GTA Guide to Platinum للأسئلة ومشاكل الدفع والشكاوى والاقتراحات.",
             "<p>%s</p>" % seller(L) +
-            "<h2>الإيميل</h2><p><a href=\"mailto:%s\">%s</a> — للأسئلة ومشاكل باقة البلاتينيوم والاسترجاع والشكاوى. نرد خلال يومين عمل.</p>" % (EMAIL, EMAIL) +
-            "<h2>الشكاوى والاقتراحات</h2><ul><li>أرسل شكواك على الإيميل بأكبر قدر من التفاصيل (ورقم عملية الدفع إذا كانت عن شراء). نأكد لك استلامها ونرد خلال يومين عمل.</li>"
-            "<li>لقيت مكان غلط أو شي ناقص في الدليل؟ استخدم زر «قول لنا» تحت في <a href=\"/\">القائمة</a>، بدون إيميل.</li>"
+            "<h2>البريد الإلكتروني</h2><p><a href=\"mailto:%s\">%s</a> — للأسئلة ومشكلات باقة البلاتينيوم والاسترجاع والشكاوى. نرد خلال يومَي عمل.</p>" % (EMAIL, EMAIL) +
+            "<h2>الشكاوى والاقتراحات</h2><ul><li>أرسل شكواك عبر البريد الإلكتروني بأكبر قدر من التفاصيل (مع رقم عملية الدفع إن كانت تتعلق بشراء). نؤكد لك استلامها ونرد خلال يومَي عمل.</li>"
+            "<li>وجدت مكاناً خاطئاً أو شيئاً ناقصاً في الدليل؟ استخدم زر «أخبرنا» أسفل <a href=\"/\">القائمة</a>، دون بريد إلكتروني.</li>"
             "<li>للمجتمع والأسئلة السريعة: <a href=\"https://discord.gg/abvaz7gcze\" rel=\"noopener\">سيرفرنا في ديسكورد</a>.</li></ul>"
-            "<h2>إذا ما رضيت بالحل</h2><p>تقدر كعميل في السعودية تتواصل بعد مع وزارة التجارة (اتصل على 1900 أو استخدم تطبيق البلاغات الرسمي حقهم).</p>")
+            "<h2>إن لم ترضَ بالحل</h2><p>يمكنك بصفتك عميلاً في السعودية أن تتواصل بعد ذلك مع وزارة التجارة (اتصل على 1900 أو استخدم تطبيق البلاغات الرسمي التابع لها).</p>")
     return ("Contacto y reclamaciones", "Cómo contactar con GTA Guide to Platinum para preguntas, problemas de pago, reclamaciones y sugerencias.",
         "<p>%s</p>" % seller(L) +
         "<h2>Correo</h2><p><a href=\"mailto:%s\">%s</a> — para preguntas, problemas con Platinum Pass, reembolsos y reclamaciones. Respondemos en 2 días hábiles.</p>" % (EMAIL, EMAIL) +
@@ -322,12 +322,12 @@ PT = {
                  "invalid_code": "This code isn't valid.", "device_limit": "This code is already active on 3 devices. Contact us to reset it.", "bad_code": "Codes look like PLAT-XXXX-XXXX-XXXX.", "not_paid": "We haven't received the payment yet. Wait a minute and refresh.", "default": "Something went wrong. Try again or contact us."},
             ok="Platinum Pass is active on this device. Open the checklist to use it.", open="Open the checklist",
             done_t="Payment received", done_d="Your Platinum Pass activation code", done_save="Save this code. Use it to unlock Platinum Pass on up to 3 of your devices.", done_wait="Checking your payment…", done_wait2="Confirming your payment with PayPal — this usually takes a few seconds…"),
- "ar": dict(email="إيميلك (للإيصال ولو احتجت نرجّع لك الكود)", agree="أوافق على <a href=\"/ar/terms/\">الشروط والأحكام</a> و<a href=\"/ar/refund/\">سياسة الاسترجاع</a>، وأعرف إن المحتوى الرقمي يوصلني على طول بعد الدفع.",
-            buy="كمّل للدفع بـ PayPal", have="عندك كود؟", act="فعّله على هذا الجهاز", wait="لحظة…",
-            err={"bad_email": "تأكد من الإيميل.", "must_accept_terms": "علّم على مربع الموافقة أول.", "country_blocked": "للأسف الدفع غير متاح في دولتك.", "rate": "محاولات كثيرة، انتظر دقيقة.",
-                 "invalid_code": "الكود غير صحيح.", "device_limit": "الكود مفعّل على 3 أجهزة. تواصل معنا نصفّره لك.", "bad_code": "الكود يكون بهالشكل PLAT-XXXX-XXXX-XXXX.", "not_paid": "ما وصلنا الدفع للحين. انتظر دقيقة وحدّث الصفحة.", "default": "صار خطأ. جرّب مرة ثانية أو تواصل معنا."},
+ "ar": dict(email="بريدك الإلكتروني (للإيصال، ولنعيد إليك الرمز إن احتجت)", agree="أوافق على <a href=\"/ar/terms/\">الشروط والأحكام</a> و<a href=\"/ar/refund/\">سياسة الاسترجاع</a>، وأعلم أن المحتوى الرقمي يصلني فور الدفع.",
+            buy="تابع إلى الدفع عبر PayPal", have="لديك رمز؟", act="فعّله على هذا الجهاز", wait="لحظة…",
+            err={"bad_email": "تحقق من البريد الإلكتروني.", "must_accept_terms": "ضع علامة في مربع الموافقة أولاً.", "country_blocked": "للأسف الدفع غير متاح في دولتك.", "rate": "محاولات كثيرة، انتظر دقيقة.",
+                 "invalid_code": "الرمز غير صحيح.", "device_limit": "الرمز مفعّل على 3 أجهزة. تواصل معنا لنعيد ضبطه لك.", "bad_code": "يكون الرمز بهذا الشكل PLAT-XXXX-XXXX-XXXX.", "not_paid": "لم يصلنا الدفع بعد. انتظر دقيقة وحدّث الصفحة.", "default": "حدث خطأ. حاول مرة أخرى أو تواصل معنا."},
             ok="باقة البلاتينيوم مفعّلة على هذا الجهاز. افتح القائمة واستخدمها.", open="افتح القائمة",
-            done_t="وصلنا الدفع", done_d="كود تفعيل باقة البلاتينيوم حقك", done_save="احفظ هذا الكود. تقدر تفعّل فيه الباقة على 3 أجهزة لك بالكثير.", done_wait="نتأكد من الدفع…", done_wait2="نأكد الدفع مع PayPal — غالبًا ياخذ ثواني…"),
+            done_t="وصلنا الدفع", done_d="رمز تفعيل باقة البلاتينيوم الخاص بك", done_save="احفظ هذا الرمز. يمكنك أن تفعّل به الباقة على 3 أجهزة لك كحدٍّ أقصى.", done_wait="نتحقق من الدفع…", done_wait2="نؤكد الدفع مع PayPal — يستغرق غالبًا ثوانيَ…"),
  "es": dict(email="Tu correo (para el recibo y para recuperar tu código)", agree="Acepto los <a href=\"/es/terms/\">Términos</a> y la <a href=\"/es/refund/\">Política de reembolso</a>, y entiendo que el contenido digital se entrega justo después del pago.",
             buy="Continuar con PayPal", have="¿Ya tienes un código?", act="Activar en este dispositivo", wait="Un momento…",
             err={"bad_email": "Revisa tu correo.", "must_accept_terms": "Marca la casilla primero.", "country_blocked": "Lo sentimos, los pagos no están disponibles en tu país.", "rate": "Demasiados intentos. Espera un minuto.",
