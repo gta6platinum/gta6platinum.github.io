@@ -1,0 +1,29 @@
+name: IndexNow
+# Tells Bing (and other IndexNow engines) which pages changed after each push, so they recrawl fast.
+on:
+  push:
+    branches: [main]
+    paths: ["sitemap.xml", "index.html"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for GitHub Pages to publish
+        run: sleep 90
+      - name: Submit URLs
+        run: |
+          python3 - <<'PY'
+          import json, re, urllib.request
+          key = "db80a137f9c40ddf265bed10907634e7"
+          urls = re.findall(r"<loc>([^<]+)</loc>", open("sitemap.xml").read())
+          body = json.dumps({"host": "gta6platinum.com", "key": key,
+                             "keyLocation": "https://gta6platinum.com/%s.txt" % key, "urlList": urls}).encode()
+          req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body,
+                                       headers={"Content-Type": "application/json; charset=utf-8"})
+          r = urllib.request.urlopen(req, timeout=30)
+          print("IndexNow:", r.status, len(urls), "urls")
+          PY
