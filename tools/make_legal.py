@@ -88,14 +88,18 @@ def svg_stats(L):
             '<text x="52" y="76" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">72%%</text><text x="52" y="128" font-size="11" fill="#b8c4cf" text-anchor="middle">%s</text>'
             '%s<text x="155" y="18" font-size="11" fill="#b8c4cf" text-anchor="middle">%s</text></svg>') % (e(t[0]), bars, e(t[1]))
 
-def svg_print(L):
-    t = {"en": ("What's left", "Print / PDF"), "ar": ("اللي باقي", "طباعة / PDF"), "es": ("Lo que queda", "Imprimir / PDF")}[L]
-    rtl = L == "ar"; x = 166 if rtl else 54; an = "end" if rtl else "start"
-    rows = "".join('<rect x="%d" y="%d" width="10" height="10" rx="2" fill="none" stroke="#121820" stroke-width="1.5"/><rect x="%d" y="%d" width="%d" height="6" rx="3" fill="#b8a6d9"/>'
-                   % (150 if rtl else 40, 46 + i * 18, (144 - w) if rtl else 56, 48 + i * 18, w) for i, w in enumerate((90, 70, 84, 60, 76)))
+def svg_sets(L):
+    t = {"en": ("Card sets", "Flamingos", "Narcos", "Swingers", "2 to go"), "ar": ("مجموعات البطاقات", "Flamingos", "Narcos", "Swingers", "باقي 2"), "es": ("Colecciones", "Flamingos", "Narcos", "Swingers", "Faltan 2")}[L]
+    rtl = L == "ar"; x = 190 if rtl else 10; an = "end" if rtl else "start"
+    rows = ""
+    for i, (nm, p) in enumerate(zip(t[1:4], (92, 70, 45))):
+        y = 44 + i * 30
+        rows += '<text x="%d" y="%d" font-size="11" fill="#fff" text-anchor="%s">%s</text><rect x="10" y="%d" width="180" height="8" rx="4" fill="#3d1a7a"/><rect x="%d" y="%d" width="%d" height="8" rx="4" fill="%s"/>' % (
+            x, y, an, e(nm), y + 5, (190 - int(1.8 * p)) if rtl else 10, y + 5, int(1.8 * p), "#ffd23f" if i == 0 else "#ff2bd6")
     return ('<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg" style="direction:ltr" role="img" aria-label="%s"><rect width="200" height="140" fill="#0b0221"/>'
-            '<rect x="30" y="12" width="140" height="124" rx="6" fill="#fff"/><text x="%d" y="34" font-size="13" font-weight="700" fill="#121820" text-anchor="%s">%s</text>%s'
-            '<rect x="118" y="112" width="76" height="22" rx="11" fill="#ff2bd6"/><text x="156" y="127" font-size="10" fill="#fff" text-anchor="middle">%s</text></svg>') % (e(t[1]), x if not rtl else 160, an, e(t[0]), rows, e(t[1]))
+            '<text x="%d" y="22" font-size="14" font-weight="700" fill="#ffd23f" text-anchor="%s">%s</text>%s'
+            '<rect x="%d" y="118" width="62" height="18" rx="9" fill="#ff2bd6"/><text x="%d" y="131" font-size="10" fill="#fff" text-anchor="middle">%s</text></svg>') % (
+            e(t[0]), x, an, e(t[0]), rows, 10 if rtl else 128, 41 if rtl else 159, e(t[4]))
 
 def svg_radar(L):
     t = {"en": ("3 missables left", "Ch. 1", "Ch. 3", "Cards"), "ar": ("باقي 3 تفوت", "فصل 1", "فصل 3", "بطاقات"), "es": ("Quedan 3 perdibles", "Cap. 1", "Cap. 3", "Cartas")}[L]
@@ -109,15 +113,15 @@ FEATS = {
  "en": [("Your Platinum route", "One ordered list: first what you can still miss in your current chapter (missable and timed things on top), then the areas with the most left for you — tap one and get its list.", svg_next),
         ("Missables radar", "Every missable and timed thing you haven't done yet, from Chapter 1 up to yours, plus missable collectibles — so nothing slips away for good.", svg_radar),
         ("Progress history & time to Platinum", "Your progress in every category, a chart of what you ticked each day, your pace, and an estimate of the days left to 100%.", svg_stats),
-        ("Printable checklist", "Print or save as PDF everything you still have to do, grouped by type — handy on a second screen or on paper.", svg_print)],
+        ("Card set tracker", "The card sets closest to complete come first, with exactly which cards you still need in each, where to find them and the reward for finishing the set.", svg_sets)],
  "ar": [("طريقك للبلاتينيوم", "قائمة وحدة مرتّبة: أول اللي ممكن يفوتك في فصلك الحالي (اللي يفوت واللي له وقت فوق)، وبعدها المناطق اللي باقي لك فيها أكثر — اضغط وحدة وتطلع لك قائمتها.", svg_next),
         ("رادار اللي يفوت", "كل شي يفوت أو له وقت وما سويته، من الفصل 1 لين فصلك، مع المقتنيات اللي تفوت — عشان ما يروح عليك شي للأبد.", svg_radar),
         ("سجل تقدّمك والوقت للبلاتينيوم", "تقدّمك في كل قسم، ورسم لكم علّمت كل يوم، وسرعتك، وتقدير للأيام الباقية للـ 100%.", svg_stats),
-        ("قائمة للطباعة", "اطبع أو احفظ PDF لكل اللي باقي عليك، مقسّم حسب النوع — مفيدة على شاشة ثانية أو على ورق.", svg_print)],
+        ("متتبّع مجموعات البطاقات", "مجموعات البطاقات الأقرب للاكتمال أول، مع البطاقات الناقصة في كل مجموعة بالضبط، ووين تلقاها، وجائزة إكمال المجموعة.", svg_sets)],
  "es": [("Tu ruta al Platino", "Una sola lista ordenada: primero lo que aún puedes perderte en tu capítulo (lo perdible y lo cronometrado arriba) y luego las zonas donde más te queda: toca una y verás su lista.", svg_next),
         ("Radar de perdibles", "Todo lo perdible o con tiempo que aún no hiciste, del capítulo 1 al tuyo, más los coleccionables perdibles, para que nada se pierda para siempre.", svg_radar),
         ("Historial de progreso y tiempo hasta el Platino", "Tu progreso en cada categoría, un gráfico de lo que marcaste cada día, tu ritmo y una estimación de los días que faltan para el 100 %.", svg_stats),
-        ("Lista para imprimir", "Imprime o guarda en PDF todo lo que te queda, agrupado por tipo: útil en una segunda pantalla o en papel.", svg_print)],
+        ("Seguimiento de colecciones de cartas", "Primero las colecciones más cerca de completarse, con las cartas exactas que te faltan en cada una, dónde encontrarlas y la recompensa por completarla.", svg_sets)],
 }
 FREE = {"en": "The chapter guide, the map with your own pins, the backup code and every list stay free. The Pass only adds the four tools above.",
         "ar": "دليل الفصول، والخريطة مع دبابيسك، وكود النسخة الاحتياطية، وكل القوائم تبقى مجانية. الباقة تضيف بس الأدوات الأربع اللي فوق.",
