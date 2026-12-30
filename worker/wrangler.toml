@@ -7,9 +7,9 @@ workers_dev = true
 account_id = "61994dcf5fbee9dcd06c83d023fe6b0f"
 
 [vars]
-PAYPAL_ENV = "sandbox"   # "live" at launch, together with the live client id below
-PAYPAL_CLIENT_ID = "Aaf2Tj4rn1BPCZiuaUm2tj0sXMZgzHQVSPAfuYzgg5OQg-WF5qzzcXEj2oOuEbE6-Js55dZkdlta3r7i"   # public by design
-PAYPAL_WEBHOOK_ID = "9KY85672MF260612G"   # sandbox webhook id (not a secret: PayPal still checks every signature)
+PAYPAL_ENV = "live"
+PAYPAL_CLIENT_ID = "BAAwYH26NBmhY1M-_LTK-7GrYhH_kvlojREaPG4q0NtytfjJgf50L3L3LbpZeOK7MIG2oVmCiHMUCcUUeg"
+PAYPAL_WEBHOOK_ID = "2A008181RK881024C"
 
 [[kv_namespaces]]
 binding = "KV"

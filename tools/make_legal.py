@@ -11,7 +11,7 @@ SITE = "https://gta6platinum.com"
 EMAIL = "gta6platinum@gmail.com"
 PRICE_USD = "1.99"   # Platinum Pass price, charged in US dollars through PayPal
 SELLER_DOC = ""      # e.g. "FL-123456789" once Moe confirms it may be shown
-PAY_OPEN = False     # True once PayPal checkout is live
+PAY_OPEN = True     # True once PayPal checkout is live
 PAY_API = "https://gta6platinum-pay.gta6platinum.workers.dev"   # the payment Worker
 UPDATED = "2026-12-09"
 e = lambda s: html.escape(str(s), quote=True)
