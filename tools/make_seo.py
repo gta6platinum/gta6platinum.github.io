@@ -6,6 +6,7 @@ Reads the data arrays straight out of tools/master.html so the pages never drift
 English pages live at /<slug>/, Arabic at /ar/<slug>/ (hreflang-linked).
 Run from the repo root:  python3 tools/make_seo.py
 """
+import hashlib
 import json, os, html, datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -24,6 +25,32 @@ CODES, MED, PEOPLE, VALL, WALL, CH2 = [grab(k) for k in ["CODES", "MED", "PEOPLE
 AR = DT["ar"]
 TODAY = datetime.date.today().isoformat()
 e = lambda s: html.escape(str(s), quote=True)
+
+
+def short(t, n=158):
+    return t if len(t) <= n else t[:t.rfind(" ", 0, n - 1)].rstrip(",.;:") + "…"
+
+
+def rest(t):
+    # drop the lead's opening sentence (it repeats the title); keep the specific facts after it
+    i = t.find(". ")
+    return t[i + 2:] if i > 0 and len(t) > i + 20 else t
+
+
+# Real "last updated" date per page: the date only moves when the page content changes.
+DATES_F = os.path.join(os.path.dirname(os.path.abspath(__file__)), "seo_dates.json")
+try:
+    DATES = json.load(open(DATES_F))
+except Exception:
+    DATES = {}
+
+
+def mdate(key, content):
+    h = hashlib.sha1(content.encode("utf-8")).hexdigest()[:16]
+    old = DATES.get(key)
+    if not old or old[0] != h:
+        DATES[key] = [h, TODAY]
+    return DATES[key][1]
 
 CSS = """*{box-sizing:border-box}body{margin:0;background:#121820;color:#e8edf2;font:16px/1.6 Overpass,"IBM Plex Sans Arabic",system-ui,-apple-system,Segoe UI,Tahoma,sans-serif}
 a{color:#f2a93b}header{background:#0f6b46;padding:18px 20px;display:flex;justify-content:space-between;gap:12px}header a{color:#fff;text-decoration:none;font-weight:700}
@@ -87,14 +114,14 @@ SIMPLE = [
      "All luxury watches in GTA 6 and where to find them — several are inside safes or are key valuables in robberies like Hit Kingpin Bowling.",
      "أماكن الساعات الفاخرة", "كل الساعات الفاخرة في GTA 6 وأين تجدها. بعضها داخل خزنات، وبعضها من الغنائم الأساسية في سرقات مثل Hit Kingpin Bowling."),
     ("hidden-packages", "Luxury watches, treasure & hidden items", "Hidden Package", "Hidden Package Locations",
-     "Every hidden package in GTA 6, each with a map pin so you can grab them in order.",
-     "أماكن المخابئ (Hidden Packages)", "كل المخابئ في GTA 6، ولكل منها دبوسه على الخريطة لتجمعها بالترتيب."),
+     "Every hidden package in GTA 6. Each one has a map pin, and many have a photo of the exact spot, so you can clear them area by area.",
+     "أماكن المخابئ (Hidden Packages)", "كل المخابئ في GTA 6. لكل مخبأ دبوس على الخريطة، ولكثير منها صورة للمكان الدقيق، فتجمعها منطقةً بعد منطقة."),
     ("cocaine-flamingos", "Luxury watches, treasure & hidden items", "Cocaine Flamingos", "Cocaine Flamingo Locations",
      "Every mapped cocaine flamingo in GTA 6. Shoot the ones with a black-and-white beak to get the cocaine inside — 100 of the 125 count for 100% completion, and 50 unlock the Inflatable Flamingo cheat.",
      "أماكن طيور فلامنغو الكوكايين", "كل طيور فلامنغو الكوكايين المؤكدة في GTA 6. اضرب الطائر ذا المنقار الأبيض والأسود ليظهر لك الكوكايين. تحتاج إلى 100 من 125 للـ 100%، و50 منها تفتح لك غش Inflatable Flamingo."),
     ("scoop-containers", "Luxury watches, treasure & hidden items", "SCOOP Containers", "SCOOP Container Locations",
-     "All SCOOP containers in GTA 6 with exact map pins.",
-     "أماكن حاويات SCOOP", "كل حاويات SCOOP في GTA 6 مع أماكنها الدقيقة."),
+     "All SCOOP containers in GTA 6 with exact map pins. Most open with the Cut-Off Tool and the contents are random.",
+     "أماكن حاويات SCOOP", "كل حاويات SCOOP في GTA 6 مع أماكنها الدقيقة. أغلبها يُفتح بأداة القطع، ومحتواها عشوائي."),
     ("unique-weapons", "Unique weapons", "Unique Weapons", "Unique Weapon Locations",
      "Every unique (collectible) weapon in GTA 6. Weapons count toward 100% completion, so this list is worth clearing.",
      "أماكن الأسلحة الفريدة", "كل الأسلحة الفريدة (المقتنيات) في GTA 6. تُحتسب الأسلحة في الـ 100%، لذا يستحق جمعها العناء."),
@@ -105,19 +132,19 @@ SIMPLE = [
      "All magazines and books in GTA 6 with map pins, including the ones that become missable when a chapter ends.",
      "أماكن المجلات والكتب", "كل المجلات والكتب في GTA 6 مع أماكنها، ومنها ما يفوتك إذا انتهى الفصل."),
     ("stunt-jumps", "Stunts", "Stunt Jumps", "Stunt Jump Locations",
-     "Every stunt jump in GTA 6 with its map pin.", "أماكن القفزات الاستعراضية", "كل قفزة استعراضية في GTA 6 مع مكانها."),
+     "Every stunt jump in GTA 6 with its map pin. Stunt jumps count toward Cunning Stunts: 250 of the 397 stunts (jumps, bridges, knife flights and BASE jumps) unlock the trophy, and 100% needs 300.", "أماكن القفزات الاستعراضية", "كل قفزة استعراضية في GTA 6 مع مكانها. القفزات تُحتسب في كأس Cunning Stunts: يكفي 250 من 397 تحدياً (قفزات وجسور وKnife Flights وقفزات BASE)، والـ 100% تحتاج إلى 300."),
     ("under-the-bridge", "Stunts", "Under the Bridge", "Under the Bridge Locations",
-     "Every Under the Bridge challenge in GTA 6 with exact map pins.", "أماكن تحديات تحت الجسر", "كل تحديات Under the Bridge في GTA 6 مع أماكنها."),
+     "Every Under the Bridge challenge in GTA 6 with exact map pins. Each one counts toward the 250 stunts for Cunning Stunts.", "أماكن تحديات تحت الجسر", "كل تحديات Under the Bridge في GTA 6 مع أماكنها. كل تحدٍّ منها يُحتسب ضمن الـ 250 المطلوبة لكأس Cunning Stunts."),
     ("knife-flights", "Stunts", "Knife Flights", "Knife Flight Locations",
-     "All knife flights in GTA 6 with map pins.", "أماكن الطيران بين المباني (Knife Flights)", "كل تحديات Knife Flight في GTA 6 مع أماكنها."),
+     "All knife flights in GTA 6 with map pins. Fly between the two buildings at each spot; every flight counts toward the 250 stunts for Cunning Stunts.", "أماكن الطيران بين المباني (Knife Flights)", "كل تحديات Knife Flight في GTA 6 مع أماكنها. مُرّ بالطائرة بين المبنيين في كل موقع، وكل واحد منها يُحتسب ضمن الـ 250 المطلوبة لكأس Cunning Stunts."),
     ("base-jumps", "Stunts", "BASE Jumps", "BASE Jump Locations",
-     "Every BASE jump in GTA 6 with map pins.", "أماكن قفزات BASE", "كل قفزات BASE في GTA 6 مع أماكنها."),
+     "Every BASE jump in GTA 6 with map pins. They count toward the 250 stunts for Cunning Stunts.", "أماكن قفزات BASE", "كل قفزات BASE في GTA 6 مع أماكنها. تُحتسب ضمن الـ 250 المطلوبة لكأس Cunning Stunts."),
     ("races", "Races & ranges", "Races", "Race Locations",
      "Every race in GTA 6 with its start point.", "أماكن السباقات", "كل سباق في GTA 6 ومكان بدايته."),
     ("drone-races", "Races & ranges", "Drone Races", "Drone Race Locations",
      "All drone races in GTA 6 with map pins.", "أماكن سباقات الدرون", "كل سباقات الدرون في GTA 6 مع أماكنها."),
     ("banks", "Robberies", "Banks", "Bank Robbery Locations",
-     "Every bank you can rob in GTA 6.", "أماكن البنوك القابلة للسرقة", "كل بنك يمكنك سرقته في GTA 6."),
+     "Every bank you can rob in GTA 6. Vaults unlock with the Chapter 4 mission That's Where The Money Is, and robbing 5 of them unlocks Maximum Withdrawal.", "أماكن البنوك القابلة للسرقة", "كل بنك يمكنك سرقته في GTA 6. الخزنات الكبيرة تُفتح بعد مهمة الفصل 4 That's Where The Money Is، وسرقة 5 منها تفتح كأس Maximum Withdrawal."),
     ("illegal-operations", "Robberies", "Illegal Operations", "Illegal Operation (Gang Hit) Locations",
      "All illegal operations and gang hits in GTA 6, including the Kolt & Associates jobs from Chapter 2.",
      "أماكن العمليات غير القانونية", "كل العمليات غير القانونية وهجمات العصابات في GTA 6، ومنها عمليات Kolt & Associates في الفصل 2."),
@@ -160,10 +187,10 @@ def build(L):
         n = len(lst)
         if L == "en":
             add(slug, kw, "All %d GTA 6 %s" % (n, kw),
-                "GTA 6 %s — all %d with map pins and photos. Free GTA 6 checklist that saves your progress." % (kw, n), items(lst), lead)
+                short("All %d GTA 6 %s with map pins. %s" % (n, kw.lower(), rest(lead))), items(lst), lead)
         else:
             add(slug, kwa, "%s في GTA 6 — كل الـ %d" % (kwa, n),
-                "%s في GTA 6: كل الـ %d مع مكانها على الخريطة وصورها. قائمة مجانية بالعربية تحفظ تقدّمك." % (kwa, n), items(lst), leada)
+                short("%s في GTA 6: كل الـ %d مع مكانها على الخريطة. %s" % (kwa, n, rest(leada))), items(lst), leada)
 
     hoops = [g for g in FULL if "Basketball" in g[0]][0][1][0][1]
     if L == "en":
@@ -372,9 +399,10 @@ def url(L, slug):
 
 def render(L, P, slug, kw, h1, desc, body):
     u = UI[L]
+    MD = mdate(url(L, slug), h1 + desc + body)
     me, other = url(L, slug), url("ar" if L == "en" else "en", slug)
     ld = {"@context": "https://schema.org", "@type": "Article", "headline": h1, "description": desc, "inLanguage": L,
-          "dateModified": TODAY, "mainEntityOfPage": me, "publisher": {"@type": "Organization", "name": "GTA Guide to Platinum", "url": SITE + "/"}}
+          "dateModified": MD, "mainEntityOfPage": me, "publisher": {"@type": "Organization", "name": "GTA Guide to Platinum", "url": SITE + "/"}}
     crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "GTA Guide to Platinum", "item": SITE + "/"},
         {"@type": "ListItem", "position": 2, "name": kw, "item": me}]}
@@ -392,7 +420,7 @@ def render(L, P, slug, kw, h1, desc, body):
 <footer>%s %s · %s · <a href="/">gta6platinum.com</a></footer>%s</body></html>""" % (
         L, "rtl" if L == "ar" else "ltr", e(h1), e(desc), me, alt, me, e(h1), e(desc), SITE,
         json.dumps(ld, ensure_ascii=False), json.dumps(crumbs, ensure_ascii=False), CSS,
-        other, "ar" if L == "en" else "en", u["other"], u["home"], e(kw), e(h1), body, nav, u["open"], u["updated"], TODAY, u["credit"], THUMB_JS)
+        other, "ar" if L == "en" else "en", u["other"], u["home"], e(kw), e(h1), body, nav, u["open"], u["updated"], MD, u["credit"], THUMB_JS)
 
 
 urls = [SITE + "/"]
@@ -418,6 +446,7 @@ for L in ("en", "ar"):
 
 open(os.path.join(ROOT, "sitemap.xml"), "w").write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    "".join("<url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (x, TODAY) for x in urls) + "</urlset>\n")
+    "".join("<url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (x, (DATES.get(x) or [0, TODAY])[1]) for x in urls) + "</urlset>\n")
+json.dump(DATES, open(DATES_F, "w"), indent=0, sort_keys=True)
 open(os.path.join(ROOT, "robots.txt"), "w").write("User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n" % SITE)
 print("pages:", count)
