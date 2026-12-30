@@ -1,23 +1,26 @@
-// Platinum Pass payment Worker (Cloudflare Workers + KV).
-// Secrets live only in Cloudflare (wrangler secret put): MOYASAR_SECRET_KEY, WEBHOOK_SECRET, SIGNING_KEY, ADMIN_TOKEN.
+// Platinum Pass payment Worker (Cloudflare Workers + KV), PayPal edition.
+// Secrets live only in Cloudflare (wrangler secret put): PAYPAL_SECRET, SIGNING_KEY, ADMIN_TOKEN.
+// Public settings are in wrangler.toml [vars]: PAYPAL_CLIENT_ID (public by design), PAYPAL_ENV ("sandbox" | "live"), PAYPAL_WEBHOOK_ID.
 // Nothing secret is in this file.
 //
-// Flow: site -> POST /api/checkout -> new order + settings for the Moyasar payment form (publishable key only)
-//       buyer pays in the Moyasar form on our page -> callback_url /premium/done/?o=<order>&id=<payment>
-//       Moyasar -> POST /api/webhook (payment_paid, signed with WEBHOOK_SECRET) -> Worker checks amount/currency/mode -> licence
-//       site -> POST /api/claim {o} -> licence code once the webhook has arrived (polls until then)
-//       Moyasar -> POST /api/webhook (payment_refunded / payment_voided) -> revoke
-// No secret-key calls to Moyasar are needed for payments, so no fixed outbound IP is needed.
+// Flow: site -> POST /api/checkout {email, accept, lang} -> our order + a PayPal order (USD 1.99, custom_id = our order)
+//       buyer approves in the PayPal buttons on our page
+//       site -> POST /api/capture {o, id} -> Worker captures the PayPal order server-to-server,
+//               checks status / amount / currency / custom_id -> licence code
+//       site -> POST /api/claim {o} -> licence code (done page)
+//       PayPal -> POST /api/pp-webhook (signature verified with PayPal) -> late completions issue, refunds/reversals revoke
 //       site -> POST /api/activate {code, device} -> signed token (max 3 devices)
 //       site -> POST /api/check {token} -> still valid?
+// PayPal needs no fixed outbound IP.
 
-const PRICE_HALALAS = 500;            // 5 SAR
-const CURRENCY = "SAR";
+const PRICE = "1.99";
+const CURRENCY = "USD";
 const MAX_DEVICES = 3;
 const SITE = "https://gta6platinum.com";
 const ALLOWED_ORIGINS = [SITE, "https://www.gta6platinum.com"];
 const BLOCKED_COUNTRIES = new Set(["IR", "KP", "SY", "CU"]); // comprehensive sanctions
-const MOYASAR = "https://api.moyasar.com/v1";
+const ORDER_RE = /^[0-9a-f]{32}$/;
+const PP_ID_RE = /^[A-Z0-9]{8,40}$/;
 
 export default {
   async fetch(req, env, ctx) {
@@ -28,13 +31,14 @@ export default {
     try {
       if (req.method !== "POST") return json({ error: "method" }, 405, cors);
       const path = url.pathname;
-      if (path === "/api/webhook") return await webhook(req, env);
+      if (path === "/api/pp-webhook") return await webhook(req, env);
       if (path.startsWith("/api/admin/")) return await admin(req, env, path);
       if (!ALLOWED_ORIGINS.includes(origin)) return json({ error: "origin" }, 403, cors);
       const ip = req.headers.get("CF-Connecting-IP") || "0";
       if (!(await rateOk(env, ip, path))) return json({ error: "rate" }, 429, cors);
       const body = await readJson(req);
       if (path === "/api/checkout") return json(await checkout(req, env, body), 200, cors);
+      if (path === "/api/capture") return json(await capture(env, body), 200, cors);
       if (path === "/api/claim") return json(await claim(env, body), 200, cors);
       if (path === "/api/activate") return json(await activate(env, body), 200, cors);
       if (path === "/api/check") return json(await check(env, body), 200, cors);
@@ -59,7 +63,7 @@ function json(obj, status = 200, extra = {}) {
 }
 async function readJson(req) {
   const t = await req.text();
-  if (t.length > 4000) throw new UserError("too_large", 413);
+  if (t.length > 20000) throw new UserError("too_large", 413);
   try { return t ? JSON.parse(t) : {}; } catch { throw new UserError("bad_json"); }
 }
 
@@ -89,19 +93,33 @@ const EMAIL_RE = /^[^\s@<>"]{1,64}@[^\s@<>"]{1,190}\.[A-Za-z]{2,24}$/;
 const CODE_RE = /^PLAT-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/;
 const DEV_RE = /^[A-Za-z0-9_-]{8,64}$/;
 
-async function moyasar(env, method, path, body) {
-  const r = await fetch(MOYASAR + path, {
+// ---------- PayPal REST ----------
+function ppBase(env) { return env.PAYPAL_ENV === "live" ? "https://api-m.paypal.com" : "https://api-m.sandbox.paypal.com"; }
+async function ppToken(env) {
+  const cached = await env.KV.get("pp:token:" + (env.PAYPAL_ENV || "sandbox"));
+  if (cached) return cached;
+  const r = await fetch(ppBase(env) + "/v1/oauth2/token", {
+    method: "POST",
+    headers: { "Authorization": "Basic " + btoa(env.PAYPAL_CLIENT_ID + ":" + env.PAYPAL_SECRET), "Content-Type": "application/x-www-form-urlencoded" },
+    body: "grant_type=client_credentials",
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.access_token) { console.log("pp token", r.status); throw new Error("pp_auth"); }
+  const ttl = Math.max(60, Math.min(Number(d.expires_in || 0) - 300, 28000));
+  await env.KV.put("pp:token:" + (env.PAYPAL_ENV || "sandbox"), d.access_token, { expirationTtl: ttl });
+  return d.access_token;
+}
+async function pp(env, method, path, body, extraHeaders = {}) {
+  const r = await fetch(ppBase(env) + path, {
     method,
-    headers: { "Authorization": "Basic " + btoa(env.MOYASAR_SECRET_KEY + ":"), "Content-Type": "application/json" },
+    headers: { "Authorization": "Bearer " + (await ppToken(env)), "Content-Type": "application/json", ...extraHeaders },
     body: body ? JSON.stringify(body) : undefined,
   });
-  const t = await r.text();
-  let d; try { d = JSON.parse(t); } catch { d = { raw: t.slice(0, 200) }; }
-  if (!r.ok) { console.log("moyasar", r.status, JSON.stringify(d).slice(0, 300)); throw new Error("moyasar_" + r.status); }
-  return d;
+  const d = await r.json().catch(() => ({}));
+  return { ok: r.ok, status: r.status, d };
 }
 
-// ---------- checkout: create an order, the page then shows the Moyasar form ----------
+// ---------- checkout: our order + a PayPal order ----------
 async function checkout(req, env, body) {
   const country = (req.cf && req.cf.country) || req.headers.get("CF-IPCountry") || "";
   if (BLOCKED_COUNTRIES.has(country)) throw new UserError("country_blocked", 451);
@@ -110,69 +128,96 @@ async function checkout(req, env, body) {
   if (body.accept !== true) throw new UserError("must_accept_terms");
   const lang = ["ar", "es"].includes(body.lang) ? body.lang : "en";
   const o = newId();
-  const pre = lang === "en" ? "" : "/" + lang;
-  const order = { o, email, lang, created: Date.now(), code: null };
+  const r = await pp(env, "POST", "/v2/checkout/orders", {
+    intent: "CAPTURE",
+    purchase_units: [{
+      reference_id: "pass", custom_id: o, invoice_id: "GTA6P-" + o,
+      description: "Platinum Pass - GTA Guide to Platinum (gta6platinum.com)",
+      amount: { currency_code: CURRENCY, value: PRICE },
+    }],
+    application_context: { brand_name: "GTA Guide to Platinum", shipping_preference: "NO_SHIPPING", user_action: "PAY_NOW" },
+  }, { "PayPal-Request-Id": "create-" + o });
+  if (!r.ok || !PP_ID_RE.test(String(r.d.id || ""))) { console.log("pp create", r.status, JSON.stringify(r.d).slice(0, 300)); throw new Error("pp_create"); }
+  const order = { o, email, lang, created: Date.now(), code: null, pp: r.d.id };
   await env.KV.put("order:" + o, JSON.stringify(order), { expirationTtl: 60 * 60 * 24 * 400 });
-  return {
-    o, amount: PRICE_HALALAS, currency: CURRENCY,
-    description: "Platinum Pass - GTA Guide to Platinum (gta6platinum.com)",
-    callback_url: SITE + pre + "/premium/done/?o=" + o,
-    metadata: { order: o },
-  };
+  await env.KV.put("pporder:" + r.d.id, o, { expirationTtl: 60 * 60 * 24 * 400 });
+  return { o, id: r.d.id, client_id: env.PAYPAL_CLIENT_ID, currency: CURRENCY, price: PRICE };
 }
 
-// ---------- issue a licence from a verified, paid payment ----------
-function paymentOk(env, pay, live) {
-  if (!pay || pay.status !== "paid") return false;
-  if (pay.amount !== PRICE_HALALAS || String(pay.currency || "").toUpperCase() !== CURRENCY) return false;
-  if (env.PAY_LIVE === "true" && live !== true) return false;   // test-mode payments never unlock in production
+// ---------- capture after the buyer approves ----------
+function captureOk(c, o) {
+  if (!c || c.status !== "COMPLETED") return false;
+  if (!c.amount || c.amount.currency_code !== CURRENCY || c.amount.value !== PRICE) return false;
+  if (c.custom_id !== undefined && c.custom_id !== o) return false;
   return true;
 }
-async function issueFromPayment(env, o, pay) {
+async function capture(env, body) {
+  const o = String(body.o || ""), id = String(body.id || "");
+  if (!ORDER_RE.test(o) || !PP_ID_RE.test(id)) throw new UserError("bad_order");
+  const order = JSON.parse((await env.KV.get("order:" + o)) || "null");
+  if (!order || order.pp !== id) throw new UserError("unknown_order", 404);
+  if (order.code) return { code: order.code, email: order.email };
+  let r = await pp(env, "POST", "/v2/checkout/orders/" + id + "/capture", {}, { "PayPal-Request-Id": "capture-" + o });
+  if (!r.ok && r.status === 422) r = await pp(env, "GET", "/v2/checkout/orders/" + id);   // already captured -> read it
+  if (!r.ok) { console.log("pp capture", r.status, JSON.stringify(r.d).slice(0, 300)); throw new UserError("not_paid", 402); }
+  const pu = (r.d.purchase_units || [])[0] || {};
+  const c = ((pu.payments || {}).captures || [])[0];
+  if (pu.custom_id && pu.custom_id !== o) throw new UserError("unknown_order", 404);
+  if (c && c.status === "PENDING") {
+    await env.KV.put("ppcap:" + c.id, o, { expirationTtl: 60 * 60 * 24 * 400 });
+    throw new UserError("not_paid", 402);                      // the webhook issues it when PayPal completes it
+  }
+  if (!captureOk(c, o)) throw new UserError("not_paid", 402);
+  const done = await issue(env, o, c.id);
+  return { code: done.code, email: done.email };
+}
+
+async function issue(env, o, captureId) {
   const order = JSON.parse((await env.KV.get("order:" + o)) || "null");
   if (!order) return null;
   if (order.code) return order;
   const code = newCode();
-  const lic = { code, email: order.email, order: o, payment: String(pay.id || ""), devices: [], revoked: false, created: Date.now() };
+  const lic = { code, email: order.email, order: o, payment: String(captureId || ""), devices: [], revoked: false, created: Date.now() };
   await env.KV.put("lic:" + code, JSON.stringify(lic));
   const ek = "em:" + order.email, prev = JSON.parse((await env.KV.get(ek)) || "[]");
   prev.push(code); await env.KV.put(ek, JSON.stringify(prev));
-  if (pay.id) await env.KV.put("pay:" + pay.id, o);
-  order.code = code; order.paid = Date.now(); order.payment = String(pay.id || "");
+  if (captureId) await env.KV.put("ppcap:" + captureId, o);
+  order.code = code; order.paid = Date.now(); order.payment = String(captureId || "");
   await env.KV.put("order:" + o, JSON.stringify(order));
   return order;
 }
 async function claim(env, body) {
   const o = String(body.o || "");
-  if (!/^[0-9a-f]{32}$/.test(o)) throw new UserError("bad_order");
+  if (!ORDER_RE.test(o)) throw new UserError("bad_order");
   const order = JSON.parse((await env.KV.get("order:" + o)) || "null");
   if (!order) throw new UserError("unknown_order", 404);
   if (!order.code) throw new UserError("not_paid", 402);
   return { code: order.code, email: order.email };
 }
 
-// ---------- webhook ----------
+// ---------- webhook (signature verified by PayPal) ----------
 async function webhook(req, env) {
-  const body = await readJson(req);
-  if (!env.WEBHOOK_SECRET || !safeEq(body.secret_token, env.WEBHOOK_SECRET)) return json({ error: "forbidden" }, 403);
-  const p = body.data || {};
-  if (body.type === "webhook_verification") {
-    // Moyasar sends a one-time code to prove we own this URL; confirm it straight away.
-    const id = String(p.webhook_id || ""), code = String(p.verification_code || "");
-    if (!/^[A-Za-z0-9-]{8,64}$/.test(id) || !/^\d{6}$/.test(code)) return json({ error: "bad_verification" }, 400);
-    let ok = false;
-    try { await moyasar(env, "POST", "/webhooks/" + id + "/verify", { code }); ok = true; } catch (e) { ok = false; }
-    await env.KV.put("whverify", JSON.stringify({ id, ok, at: Date.now() }), { expirationTtl: 86400 });
-    return json({ ok: true, verified: ok });
-  }
-  let o = p.metadata && typeof p.metadata.order === "string" && /^[0-9a-f]{32}$/.test(p.metadata.order) ? p.metadata.order : null;
-  if (!o && p.id) o = await env.KV.get("pay:" + p.id);
-  if (!o) return json({ ok: true, ignored: "no_order" });
-  if (body.type === "payment_paid") {
-    if (!paymentOk(env, p, body.live)) return json({ ok: true, ignored: "not_acceptable" });
-    await issueFromPayment(env, o, p);
-  } else if (body.type === "payment_refunded" || body.type === "payment_voided") {
-    await revokeOrder(env, o, body.type);
+  const raw = await req.text();
+  if (raw.length > 60000) return json({ error: "too_large" }, 413);
+  let ev; try { ev = JSON.parse(raw); } catch { return json({ error: "bad_json" }, 400); }
+  const h = (n) => req.headers.get(n) || "";
+  if (!env.PAYPAL_WEBHOOK_ID) return json({ error: "forbidden" }, 403);
+  const v = await pp(env, "POST", "/v1/notifications/verify-webhook-signature", {
+    auth_algo: h("paypal-auth-algo"), cert_url: h("paypal-cert-url"), transmission_id: h("paypal-transmission-id"),
+    transmission_sig: h("paypal-transmission-sig"), transmission_time: h("paypal-transmission-time"),
+    webhook_id: env.PAYPAL_WEBHOOK_ID, webhook_event: ev,
+  });
+  if (!v.ok || v.d.verification_status !== "SUCCESS") return json({ error: "forbidden" }, 403);
+  const res = ev.resource || {};
+  if (ev.event_type === "PAYMENT.CAPTURE.COMPLETED") {
+    const o = res.custom_id && ORDER_RE.test(res.custom_id) ? res.custom_id : await env.KV.get("ppcap:" + res.id);
+    if (o && captureOk(res, o)) await issue(env, o, res.id);
+  } else if (["PAYMENT.CAPTURE.REFUNDED", "PAYMENT.CAPTURE.REVERSED"].includes(ev.event_type)) {
+    // REVERSED carries the capture itself; REFUNDED carries the refund, linked to its capture with rel "up".
+    let capId = ev.event_type === "PAYMENT.CAPTURE.REVERSED" ? res.id : null;
+    if (!capId) { const up = (res.links || []).find(l => l.rel === "up"); if (up) capId = String(up.href).split("/").pop(); }
+    const o = res.custom_id && ORDER_RE.test(res.custom_id) ? res.custom_id : capId ? await env.KV.get("ppcap:" + capId) : null;
+    if (o) await revokeOrder(env, o, ev.event_type);
   }
   return json({ ok: true });
 }
@@ -228,4 +273,4 @@ async function admin(req, env, path) {
   return json({ ok: true, lic });
 }
 
-export { paymentOk, newCode };
+export { captureOk, newCode };
