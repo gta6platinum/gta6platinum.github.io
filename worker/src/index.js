@@ -184,6 +184,7 @@ async function issue(env, o, captureId) {
   if (captureId) await env.KV.put("ppcap:" + captureId, o);
   order.code = code; order.paid = Date.now(); order.payment = String(captureId || "");
   await env.KV.put("order:" + o, JSON.stringify(order));
+  await hqSale(env, o, order, "paid");
   return order;
 }
 async function claim(env, body) {
@@ -228,7 +229,22 @@ async function revokeOrder(env, o, why) {
   if (!lic) return false;
   lic.revoked = true; lic.revokedWhy = why; lic.revokedAt = Date.now();
   await env.KV.put("lic:" + order.code, JSON.stringify(lic));
+  await hqSale(env, o, order, why === "PAYMENT.CAPTURE.REVERSED" ? "reversed" : "refunded");
   return true;
+}
+
+// ---------- Moe HQ: report each sale/refund (no email or personal data) ----------
+// HQ_SALES_URL (secret) = https://<hq>/functions/v1/sale-webhook?project=gta-guide&key=...
+const USD_TO_SAR = 3.75;
+async function hqSale(env, o, order, status) {
+  if (!env.HQ_SALES_URL) return;
+  try {
+    await fetch(env.HQ_SALES_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+      id: order.payment || o, source: "paypal", status, currency: "SAR",
+      amount: Math.round(Number(PRICE) * USD_TO_SAR * 100) / 100,
+      label: "Platinum Pass · " + PRICE + "$" + (env.PAYPAL_ENV === "live" ? "" : " (sandbox)"),
+    }) });
+  } catch (e) { console.log("hq", e && e.message); }
 }
 
 // ---------- activation ----------
