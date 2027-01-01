@@ -39,10 +39,10 @@ open('index.html','w').write(s)
 
 # --- share preview / SEO (public only) ---
 s=open('index.html').read()
-meta=('<meta name="description" content="Free GTA 6 platinum guide: every trophy, collectible, card, WAiNK spot, code and car, with a checklist that saves your progress. English, Arabic and Spanish.">'
+meta=('<meta name="description" content="Free GTA 6 platinum guide: every trophy, collectible, card, WAiNK spot, code and car, with a checklist that saves your progress. English, Arabic, Spanish, German, French and Portuguese.">'
  '<link rel="canonical" href="https://gta6platinum.com/">'
  '<meta property="og:type" content="website"><meta property="og:url" content="https://gta6platinum.com/">'
- '<meta property="og:title" content="GTA Guide to Platinum"><meta property="og:description" content="Every GTA 6 trophy, collectible, code and car in one free checklist — English · العربية · Español">'
+ '<meta property="og:title" content="GTA Guide to Platinum"><meta property="og:description" content="Every GTA 6 trophy, collectible, code and car in one free checklist — English · العربية · Español · Deutsch · Français · Português">'
  '<meta property="og:image" content="https://gta6platinum.com/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg"><meta property="og:site_name" content="GTA Guide to Platinum"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://gta6platinum.com/og.jpg">'
  '<link rel="icon" type="image/png" href="/favicon.png">')
 if 'og:image' not in s:
