@@ -188,6 +188,7 @@ async function issue(env, o, captureId) {
   order.code = code; order.paid = Date.now(); order.payment = String(captureId || "");
   await env.KV.put("order:" + o, JSON.stringify(order));
   await hqSale(env, o, order, "paid");
+  await licStats(env);
   return order;
 }
 async function claim(env, body) {
@@ -233,6 +234,7 @@ async function revokeOrder(env, o, why) {
   lic.revoked = true; lic.revokedWhy = why; lic.revokedAt = Date.now();
   await env.KV.put("lic:" + order.code, JSON.stringify(lic));
   await hqSale(env, o, order, why === "PAYMENT.CAPTURE.REVERSED" ? "reversed" : "refunded");
+  await licStats(env);
   return true;
 }
 
@@ -280,6 +282,7 @@ async function check(env, body) {
 async function passStat(env, c, body) {
   try {
     const day = new Date().toISOString().slice(0, 10);
+    if (!(await env.KV.get("codes:" + day))) { await env.KV.put("codes:" + day, "1", { expirationTtl: 60 * 60 * 24 * 3 }); await licStats(env); }
     if (c.ok && c.code) {
       const seen = "seen:" + day + ":" + c.code;
       if (await env.KV.get(seen)) return;
@@ -291,6 +294,27 @@ async function passStat(env, c, body) {
     if (env.HQ_SALES_URL) await fetch(env.HQ_SALES_URL, { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ kind: "pass_stats", day, page: c.ok ? "pass_active" : "pass_fake", n }) });
   } catch (e) { console.log("stat", e && e.message); }
+}
+
+// ---------- licence counts right now (no codes or emails leave the Worker): valid (not revoked) codes, and how many of
+// them came from a PayPal payment. Sent to Moe HQ after every issue / refund / admin change and once a day, so the
+// number of valid codes can be matched against the number of sales.
+async function licStats(env) {
+  try {
+    if (!env.HQ_SALES_URL) return;
+    let cursor, active = 0, paid = 0, devices = 0;
+    do {
+      const l = await env.KV.list({ prefix: "lic:", cursor });
+      for (const k of l.keys) {
+        const lic = JSON.parse((await env.KV.get(k.name)) || "null");
+        if (!lic || lic.revoked) continue;
+        active++; if (lic.payment) paid++; devices += (lic.devices || []).length;
+      }
+      cursor = l.list_complete ? null : l.cursor;
+    } while (cursor);
+    await fetch(env.HQ_SALES_URL, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kind: "pass_codes", day: new Date().toISOString().slice(0, 10), active, paid, devices }) });
+  } catch (e) { console.log("licstats", e && e.message); }
 }
 
 // ---------- admin (Moe only): look up / revoke / reset devices ----------
@@ -307,7 +331,8 @@ async function admin(req, env, path) {
   else if (path === "/api/admin/reset-devices") lic.devices = [];
   else return json({ error: "not_found" }, 404);
   await env.KV.put("lic:" + code, JSON.stringify(lic));
+  await licStats(env);
   return json({ ok: true, lic });
 }
 
-export { captureOk, newCode };
+export { captureOk, newCode, licStats as licStatsForTest };

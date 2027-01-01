@@ -3,7 +3,7 @@ import worker from "./src/index.js";
 import assert from "node:assert/strict";
 
 const store = new Map();
-const KV = { async get(k) { return store.has(k) ? store.get(k) : null; }, async put(k, v) { store.set(k, v); } };
+const KV = { async get(k) { return store.has(k) ? store.get(k) : null; }, async put(k, v) { store.set(k, v); }, async list({ prefix }) { return { keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }; } };
 const env = { KV, PAYPAL_CLIENT_ID: "cid", PAYPAL_SECRET: "psec", PAYPAL_ENV: "sandbox", PAYPAL_WEBHOOK_ID: "WH1", SIGNING_KEY: "signkey", ADMIN_TOKEN: "adm" };
 
 // ---- fake PayPal ----
@@ -130,6 +130,14 @@ assert.deepEqual(r.body.codes, [code]);
 // rate limit
 let last; for (let i = 0; i < 22; i++) last = await call("/api/claim", { o }, { ip: "9.9.9.9" });
 assert.equal(last.status, 429);
+
+// licence counts sent to HQ (codes and emails never leave the Worker)
+{ const realFetch = globalThis.fetch; const posted = []; globalThis.fetch = async (u, i) => { posted.push(JSON.parse(i.body)); return new Response("ok"); };
+  env.HQ_SALES_URL = "https://hq.example/s"; const mod = await import("./src/index.js"); await mod.licStatsForTest(env);
+  globalThis.fetch = realFetch; delete env.HQ_SALES_URL;
+  const p = posted.find(x => x.kind === "pass_codes"); assert.ok(p, "counts posted");
+  assert.ok(!JSON.stringify(posted).includes("PLAT-") && !JSON.stringify(posted).includes("@"), "no codes or emails sent");
+  assert.equal(typeof p.active, "number"); }
 
 // no secrets in source
 const src = (await import("node:fs")).readFileSync(new URL("./src/index.js", import.meta.url), "utf8");
