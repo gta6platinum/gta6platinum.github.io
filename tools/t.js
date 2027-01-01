@@ -1,6 +1,6 @@
 const {JSDOM}=require(require('child_process').execSync('npm root -g').toString().trim()+'/jsdom');
 const fs=require('fs');const s=fs.readFileSync(process.argv[2],'utf8');
-for(const L of ['en','ar','es']){
+for(const L of (process.env.LANGS||'en,ar,es,de').split(',')){
  const d=new JSDOM(s,{runScripts:'dangerously',url:'https://x.test/',beforeParse(w){w.localStorage.setItem('gta6lang',L);w.scrollTo=()=>{};w.HTMLElement.prototype.scrollIntoView=()=>{}}});
  const w=d.window;const errs=[];w.addEventListener('error',e=>errs.push(e.message));
  const left=new Set();

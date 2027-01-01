@@ -370,6 +370,10 @@ def done(L):
 __pay.activate(j.code,document.getElementById('dMsg'),%s).catch(function(){})}).catch(function(e){if(e&&e.error==='not_paid'&&n++<36){st.textContent=WAIT;setTimeout(go,5000)}else{__pay.msg(st,e)}})}go()})()</script>""" % (json.dumps(t["done_wait2"], ensure_ascii=False), json.dumps(t["ok"], ensure_ascii=False)))
     return (t["done_t"], t["done_d"], body)
 
+# extra languages (tools/legal_<lang>.py) patch the tables and page functions above
+for _lf in sorted(__import__("glob").glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "legal_*.py"))):
+    exec(open(_lf, encoding="utf-8").read())
+
 PAGES = {"premium/done": done, "premium": premium, "terms": terms, "privacy": privacy, "refund": refund, "contact": contact}
 
 

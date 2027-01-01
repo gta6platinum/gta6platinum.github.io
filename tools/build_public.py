@@ -17,7 +17,7 @@ rep('try{localStorage.setItem("gta6chap",CHAP)','try{localStorage.setItem("gta6c
 rep("no email needed</a></footer>","no email needed</a><br>© 2026 GTA Guide to Platinum (our code, text & design). Videos © their creators. Official site: <a href=\"https://gta6platinum.com/\">gta6platinum.com</a><br><a href=\"/premium/\" data-lp=\"premium\" style=\"color:#f2a93b;font-weight:700\">Platinum Pass</a> · <a href=\"/terms/\" data-lp=\"terms\">Terms & Conditions</a> · <a href=\"/privacy/\" data-lp=\"privacy\">Privacy Policy</a> · <a href=\"/refund/\" data-lp=\"refund\">Refund Policy</a> · <a href=\"/contact/\" data-lp=\"contact\">Contact & Complaints</a></footer>")
 open('index.html','w').write(s)
 # --- footer translations (public-only strings) ---
-import json
+import json,os
 s=open('index.html').read()
 FT={"Map pins & the full checklist link to ":("دبابيس الخريطة والقائمة الكاملة مرتبطة بموقع ","Los pines del mapa y la lista completa enlazan a "),
 " — go show them some love.":(" — ادعموهم بزيارة."," — pásate a darles apoyo."),
@@ -27,6 +27,13 @@ FT={"Map pins & the full checklist link to ":("دبابيس الخريطة وا�
 i=s.index('var DT=')+7;j=s.index(';\nfunction T(',i);DT=json.loads(s[i:j])
 for k,(a,e) in FT.items():
     for kk in (k,k.strip()): DT['ar'][kk]=a if kk==k else a.strip(); DT['es'][kk]=e if kk==k else e.strip()
+# footer strings for the newer languages live next to their translation extras
+for _L in [x for x in DT if x not in ('ar','es')]:
+    _fx={}
+    _fp=os.path.join(os.path.dirname(os.path.abspath(__file__)),'i18n_ft_%s.json'%_L)
+    if os.path.exists(_fp): _fx=json.load(open(_fp))
+    for k,v in _fx.items():
+        for kk in (k,k.strip()): DT[_L][kk]=v if kk==k else v.strip()
 s=s[:i]+json.dumps(DT,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+s[j:]
 open('index.html','w').write(s)
 
@@ -85,15 +92,15 @@ k='var DT='
 i=s.index(k)+len(k);dec=json.JSONDecoder();DT,end=dec.raw_decode(s[i:]);j=i+end
 os.makedirs('i18n',exist_ok=True)
 ver={}
-for L in ('ar','es'):
+for L in [x for x in DT if x!='en']:
     body='window.__DT'+L+'='+json.dumps(DT[L],ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+';'
     open('i18n/%s.js'%L,'w').write(body);ver[L]=hashlib.md5(body.encode()).hexdigest()[:8]
-s=s[:i]+'{"ar":window.__DTar||{},"es":window.__DTes||{}}'+s[j:]
+s=s[:i]+'{'+','.join('"%s":window.__DT%s||{}'%(L,L) for L in DT if L!='en')+'}'+s[j:]
 loader=('<script>(function(){var L="en";try{L=localStorage.getItem("gta6lang")||""}catch(e){}if(!L){var m=/gta6lang=(\\w+)/.exec(window.name||"");L=m?m[1]:"en"}'
         'var V=%s;if(V[L])document.write(\'<script src="/i18n/\'+L+\'.js?v=\'+V[L]+\'"><\\/script>\')})();</script>')%json.dumps(ver)
 s=s.replace('<head>','<head>'+loader,1)
 open('index.html','w').write(s)
 
-s=open('index.html').read();i=s.rindex('</body>');s=s[:i]+'<script>document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest&&ev.target.closest("a[data-lp]");if(!a)return;var L="en";try{L=(typeof LANG!=="undefined"&&LANG)||localStorage.getItem("gta6lang")||"en"}catch(e){}if(L==="ar"||L==="es")a.href="/"+L+"/"+a.getAttribute("data-lp")+"/"},true)</script>'+s[i:];open('index.html','w').write(s)
+s=open('index.html').read();i=s.rindex('</body>');s=s[:i]+'<script>document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest&&ev.target.closest("a[data-lp]");if(!a)return;var L="en";try{L=(typeof LANG!=="undefined"&&LANG)||localStorage.getItem("gta6lang")||"en"}catch(e){}if(/^(ar|es|de|fr|pt)$/.test(L))a.href="/"+L+"/"+a.getAttribute("data-lp")+"/"},true)</script>'+s[i:];open('index.html','w').write(s)
 # --- store + policy pages (en/ar/es), appended to sitemap after the guide nav is built ---
 subprocess.run([sys.executable,'tools/make_legal.py'],check=True,stdout=subprocess.DEVNULL)
