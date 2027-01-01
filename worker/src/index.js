@@ -43,8 +43,8 @@ export default {
       if (path === "/api/capture") return json(await capture(env, body), 200, cors);
       if (path === "/api/claim") return json(await claim(env, body), 200, cors);
       if (path === "/api/activate") return json(await activate(env, body), 200, cors);
-      if (path === "/api/check") return json(await check(env, body), 200, cors);
-      if (path === "/api/bundle") { const c = await check(env, body); return json(c.ok ? { ok: true, code: PASS_BUNDLE } : { ok: false }, 200, cors); }
+      if (path === "/api/check") return json({ ok: (await check(env, body)).ok }, 200, cors);
+      if (path === "/api/bundle") { const c = await check(env, body); ctx.waitUntil(passStat(env, c, body)); return json(c.ok ? { ok: true, code: PASS_BUNDLE } : { ok: false }, 200, cors); }
       return json({ error: "not_found" }, 404, cors);
     } catch (e) {
       if (e instanceof UserError) return json({ error: e.message }, e.status, cors);
@@ -272,7 +272,25 @@ async function check(env, body) {
   if (!payload || !sig || !safeEq(sig, await hmac(env.SIGNING_KEY, payload))) return { ok: false };
   let p; try { p = JSON.parse(unb64uText(payload)); } catch { return { ok: false }; }
   const lic = JSON.parse((await env.KV.get("lic:" + p.c)) || "null");
-  return { ok: !!lic && !lic.revoked && lic.devices.includes(p.d) };
+  return { ok: !!lic && !lic.revoked && lic.devices.includes(p.d), code: lic ? p.c : undefined };
+}
+
+// ---------- Pass usage counts (no personal data): per day, distinct paid codes that opened the tools, and fake/tampered attempts.
+// Reported to Moe HQ (site_visits pages pass_active / pass_fake) so they can be matched against sales.
+async function passStat(env, c, body) {
+  try {
+    const day = new Date().toISOString().slice(0, 10);
+    if (c.ok && c.code) {
+      const seen = "seen:" + day + ":" + c.code;
+      if (await env.KV.get(seen)) return;
+      await env.KV.put(seen, "1", { expirationTtl: 60 * 60 * 24 * 3 });
+    } else if (!String(body.token || "")) return;
+    const k = "stat:" + day + ":" + (c.ok ? "active" : "fake");
+    const n = parseInt((await env.KV.get(k)) || "0", 10) + 1;
+    await env.KV.put(k, String(n), { expirationTtl: 60 * 60 * 24 * 400 });
+    if (env.HQ_SALES_URL) await fetch(env.HQ_SALES_URL, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kind: "pass_stats", day, page: c.ok ? "pass_active" : "pass_fake", n }) });
+  } catch (e) { console.log("stat", e && e.message); }
 }
 
 // ---------- admin (Moe only): look up / revoke / reset devices ----------

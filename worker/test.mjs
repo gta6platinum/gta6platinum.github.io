@@ -50,7 +50,7 @@ let ipN = 0;
 async function call(path, body, { origin = O, ip, headers = {}, cf } = {}) {
   const req = new Request("https://pay.example" + path, { method: "POST", headers: { Origin: origin, "CF-Connecting-IP": ip || "1.1.1." + (ipN++ % 250), ...headers }, body: JSON.stringify(body) });
   if (cf) Object.defineProperty(req, "cf", { value: cf });
-  const r = await worker.fetch(req, env, {});
+  const waits = []; const r = await worker.fetch(req, env, { waitUntil: (p) => waits.push(p) }); await Promise.all(waits);
   return { status: r.status, body: await r.json() };
 }
 const hook = (ev) => call("/api/pp-webhook", ev, { origin: "", headers: { "paypal-transmission-id": "t", "paypal-auth-algo": "SHA256withRSA" } });
@@ -109,6 +109,12 @@ assert.equal((await call("/api/check", { token: toks[0].slice(0, -2) + "xx" })).
 r = await call("/api/bundle", { token: toks[0] });
 assert.equal(r.body.ok, true); assert.ok(r.body.code.includes("window.__passView"), "bundle served");
 for (const bad of ["", "x.y", toks[0].slice(0, -2) + "xx"]) { r = await call("/api/bundle", { token: bad }); assert.equal(r.body.ok, false); assert.equal(r.body.code, undefined, "no code without a valid token"); }
+// usage counts: one "active" per paid code per day (however many loads), every fake attempt counted
+await call("/api/bundle", { token: toks[1] }); await call("/api/bundle", { token: toks[2] });
+const day = new Date().toISOString().slice(0, 10);
+assert.equal(store.get("stat:" + day + ":active"), "1", "same code counted once a day");
+assert.equal(store.get("stat:" + day + ":fake"), "2", "fake and tampered tokens counted, empty ignored");
+assert.equal((await call("/api/check", { token: toks[0] })).body.code, undefined, "check does not echo the code");
 
 // refund webhook (refund resource links up to the capture) revokes
 await hook({ event_type: "PAYMENT.CAPTURE.REFUNDED", resource: { id: "REF1", links: [{ rel: "up", href: "https://api.paypal.com/v2/payments/captures/CAP" + id }] } });
