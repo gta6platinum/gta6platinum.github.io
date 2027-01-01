@@ -96,7 +96,7 @@ for L in [x for x in DT if x!='en']:
     body='window.__DT'+L+'='+json.dumps(DT[L],ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+';'
     open('i18n/%s.js'%L,'w').write(body);ver[L]=hashlib.md5(body.encode()).hexdigest()[:8]
 s=s[:i]+'{'+','.join('"%s":window.__DT%s||{}'%(L,L) for L in DT if L!='en')+'}'+s[j:]
-loader=('<script>(function(){var L="en";try{L=localStorage.getItem("gta6lang")||""}catch(e){}if(!L){var m=/gta6lang=(\\w+)/.exec(window.name||"");L=m?m[1]:"en"}'
+loader=('<script>(function(){var L="en";try{L=localStorage.getItem("gta6lang")||""}catch(e){}if(!L){var m=/gta6lang=(\\w+)/.exec(window.name||"");L=m?m[1]:"en"}var q=/^\\/(ar|es|de|fr|pt)\\//.exec(location.pathname)||/[?&]lang=(en|ar|es|de|fr|pt)\\b/.exec(location.search);if(q)L=q[1];'
         'var V=%s;if(V[L])document.write(\'<script src="/i18n/\'+L+\'.js?v=\'+V[L]+\'"><\\/script>\')})();</script>')%json.dumps(ver)
 s=s.replace('<head>','<head>'+loader,1)
 open('index.html','w').write(s)
@@ -104,3 +104,33 @@ open('index.html','w').write(s)
 s=open('index.html').read();i=s.rindex('</body>');s=s[:i]+'<script>document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest&&ev.target.closest("a[data-lp]");if(!a)return;var L="en";try{L=(typeof LANG!=="undefined"&&LANG)||localStorage.getItem("gta6lang")||"en"}catch(e){}if(/^(ar|es|de|fr|pt)$/.test(L))a.href="/"+L+"/"+a.getAttribute("data-lp")+"/"},true)</script>'+s[i:];open('index.html','w').write(s)
 # --- store + policy pages (en/ar/es), appended to sitemap after the guide nav is built ---
 subprocess.run([sys.executable,'tools/make_legal.py'],check=True,stdout=subprocess.DEVNULL)
+
+# --- per-language home pages (/ar/ /es/ /de/ /fr/ /pt/) so search engines and link previews see each language ---
+HOMES={
+ "ar":("دليل بلاتينيوم GTA 6 – كل التروفيات والمقتنيات | GTA Guide to Platinum","دليل بلاتينيوم GTA 6 بالعربي: كل التروفيات والمقتنيات والبطاقات والأكواد والسيارات، مع قائمة تحفظ تقدّمك.","ar_SA"),
+ "es":("Guía de platino de GTA 6: todos los trofeos y coleccionables | GTA Guide to Platinum","Guía de platino de GTA 6 en español: todos los trofeos, coleccionables, cartas, códigos y coches, con una checklist que guarda tu progreso.","es_ES"),
+ "de":("GTA 6 Platin-Guide: alle Trophäen und Sammelobjekte | GTA Guide to Platinum","GTA 6 Platin-Guide auf Deutsch: alle Trophäen, Sammelobjekte, Karten, Codes und Autos, mit einer Checkliste, die deinen Fortschritt speichert.","de_DE"),
+ "fr":("Guide platine GTA 6 : tous les trophées et objets à collectionner | GTA Guide to Platinum","Guide platine GTA 6 en français : tous les trophées, objets à collectionner, cartes, codes et voitures, avec une checklist qui sauvegarde ta progression.","fr_FR"),
+ "pt":("Guia de platina de GTA 6: todos os troféus e colecionáveis | GTA Guide to Platinum","Guia de platina de GTA 6 em português: todos os troféus, colecionáveis, cartas, códigos e carros, com uma checklist que salva seu progresso.","pt_BR"),
+}
+SITE="https://gta6platinum.com/"
+alt='<link rel="alternate" hreflang="en" href="%s"><link rel="alternate" hreflang="x-default" href="%s">'%(SITE,SITE)+''.join('<link rel="alternate" hreflang="%s" href="%s%s/">'%(L,SITE,L) for L in HOMES)
+root=open('index.html').read()
+if 'hreflang="de"' not in root:
+    root=root.replace('<link rel="canonical" href="https://gta6platinum.com/">','<link rel="canonical" href="https://gta6platinum.com/">'+alt,1)
+    open('index.html','w').write(root)
+import html as _h
+for L,(ti,de,loc) in HOMES.items():
+    t=root
+    u=SITE+L+'/'
+    t=t.replace('<title>GTA Guide to Platinum</title>','<title>%s</title>'%_h.escape(ti),1)
+    t=re.sub(r'<meta name="description" content="[^"]*">','<meta name="description" content="%s">'%_h.escape(de),t,count=1)
+    t=t.replace('<link rel="canonical" href="https://gta6platinum.com/">','<link rel="canonical" href="%s">'%u,1)
+    t=t.replace('<meta property="og:url" content="https://gta6platinum.com/">','<meta property="og:url" content="%s"><meta property="og:locale" content="%s">'%(u,loc),1)
+    t=re.sub(r'<meta property="og:title" content="[^"]*">','<meta property="og:title" content="%s">'%_h.escape(ti.split(' | ')[0]),t,count=1)
+    t=re.sub(r'<meta property="og:description" content="[^"]*">','<meta property="og:description" content="%s">'%_h.escape(de),t,count=1)
+    t=re.sub(r'<html([^>]*)\blang="[^"]*"',lambda m:'<html'+m.group(1)+'lang="%s"'%L,t,count=1)
+    os.makedirs(L,exist_ok=True); open(os.path.join(L,'index.html'),'w').write(t)
+sm=open('sitemap.xml').read()
+add=''.join('<url><loc>%s%s/</loc><lastmod>%s</lastmod></url>\n'%(SITE,L,__import__('datetime').date.today().isoformat()) for L in HOMES if '<loc>%s%s/</loc>'%(SITE,L) not in sm)
+if add: sm=sm.replace('</urlset>',add+'</urlset>'); open('sitemap.xml','w').write(sm)
