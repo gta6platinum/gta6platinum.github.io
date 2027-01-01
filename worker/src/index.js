@@ -299,6 +299,8 @@ async function passStat(env, c, body) {
 // ---------- licence counts right now (no codes or emails leave the Worker): valid (not revoked) codes, and how many of
 // them came from a PayPal payment. Sent to Moe HQ after every issue / refund / admin change and once a day, so the
 // number of valid codes can be matched against the number of sales.
+// Codes issued before real (live) payments opened on 2026-12-30 07:17 Riyadh are test codes (sandbox / Moyasar tests / Moe's own).
+const LIVE_FROM = Date.parse("2026-12-30T04:17:40Z");
 async function licStats(env) {
   try {
     if (!env.HQ_SALES_URL) return;
@@ -308,7 +310,7 @@ async function licStats(env) {
       for (const k of l.keys) {
         const lic = JSON.parse((await env.KV.get(k.name)) || "null");
         if (!lic || lic.revoked) continue;
-        active++; if (lic.payment) paid++; devices += (lic.devices || []).length;
+        active++; if (lic.payment && (lic.created || 0) >= LIVE_FROM) paid++; devices += (lic.devices || []).length;
       }
       cursor = l.list_complete ? null : l.cursor;
     } while (cursor);
