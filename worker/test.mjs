@@ -105,10 +105,15 @@ assert.equal((await call("/api/activate", { code, device: "devAAAAAAAA1" })).sta
 assert.equal((await call("/api/activate", { code, device: "devAAAAAAAA4" })).body.error, "device_limit");
 assert.equal((await call("/api/check", { token: toks[0] })).body.ok, true);
 assert.equal((await call("/api/check", { token: toks[0].slice(0, -2) + "xx" })).body.ok, false, "tampered token");
+// the Pass tools code is only handed to a valid token
+r = await call("/api/bundle", { token: toks[0] });
+assert.equal(r.body.ok, true); assert.ok(r.body.code.includes("window.__passView"), "bundle served");
+for (const bad of ["", "x.y", toks[0].slice(0, -2) + "xx"]) { r = await call("/api/bundle", { token: bad }); assert.equal(r.body.ok, false); assert.equal(r.body.code, undefined, "no code without a valid token"); }
 
 // refund webhook (refund resource links up to the capture) revokes
 await hook({ event_type: "PAYMENT.CAPTURE.REFUNDED", resource: { id: "REF1", links: [{ rel: "up", href: "https://api.paypal.com/v2/payments/captures/CAP" + id }] } });
 assert.equal((await call("/api/check", { token: toks[0] })).body.ok, false, "refund revokes");
+assert.equal((await call("/api/bundle", { token: toks[0] })).body.code, undefined, "refund stops the bundle");
 assert.equal((await call("/api/activate", { code, device: "devAAAAAAAA1" })).body.error, "invalid_code");
 
 // admin

@@ -1,3 +1,4 @@
+import PASS_BUNDLE from "./pass_bundle.js";
 // Platinum Pass payment Worker (Cloudflare Workers + KV), PayPal edition.
 // Secrets live only in Cloudflare (wrangler secret put): PAYPAL_SECRET, SIGNING_KEY, ADMIN_TOKEN.
 // Public settings are in wrangler.toml [vars]: PAYPAL_CLIENT_ID (public by design), PAYPAL_ENV ("sandbox" | "live"), PAYPAL_WEBHOOK_ID.
@@ -11,6 +12,7 @@
 //       PayPal -> POST /api/pp-webhook (signature verified with PayPal) -> late completions issue, refunds/reversals revoke
 //       site -> POST /api/activate {code, device} -> signed token (max 3 devices)
 //       site -> POST /api/check {token} -> still valid?
+//       site -> POST /api/bundle {token} -> the Pass tools code, only for a valid token (the public page does not contain it)
 // PayPal needs no fixed outbound IP.
 
 const PRICE = "1.99";
@@ -42,6 +44,7 @@ export default {
       if (path === "/api/claim") return json(await claim(env, body), 200, cors);
       if (path === "/api/activate") return json(await activate(env, body), 200, cors);
       if (path === "/api/check") return json(await check(env, body), 200, cors);
+      if (path === "/api/bundle") { const c = await check(env, body); return json(c.ok ? { ok: true, code: PASS_BUNDLE } : { ok: false }, 200, cors); }
       return json({ error: "not_found" }, 404, cors);
     } catch (e) {
       if (e instanceof UserError) return json({ error: e.message }, e.status, cors);

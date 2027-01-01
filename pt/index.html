@@ -1002,52 +1002,19 @@ var TABS=[["pass","💎 Platinum Pass"],["ch2","🏁 Chapter guide"],["gmap","�
 /* ---------- Platinum Pass ---------- */
 var PAYAPI="https://gta6platinum-pay.gta6platinum.workers.dev",PASSOK=false;
 function passTok(){try{return JSON.parse(localStorage.getItem("gta6pass")||"null")}catch(e){return null}}
-function passOn(){return !!window.__ADMK||PASSOK}
-function passCheck(){var p=passTok();if(!p||!p.token)return;if(p.ok&&Date.now()-p.ok<864e5){PASSOK=true;return}
- PASSOK=!!p.ok;fetch(PAYAPI+"/api/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:p.token})}).then(function(r){return r.json()}).then(function(j){PASSOK=!!j.ok;try{if(j.ok){p.ok=Date.now();localStorage.setItem("gta6pass",JSON.stringify(p))}else localStorage.removeItem("gta6pass")}catch(e){}if(cur==="pass")render()}).catch(function(){})}
+function passOn(){return PASSOK&&typeof window.__passView==="function"}
+function passRun(code){try{eval(code);return typeof window.__passView==="function"}catch(e){return false}} /* direct eval on purpose: the server-sent Pass tools need this closure */
+function passCheck(){var p=passTok();if(!p||!p.token)return;var c=null;try{c=JSON.parse(localStorage.getItem("gta6passb")||"null")}catch(e){}
+ if(c&&c.code&&c.t&&Date.now()-c.t<864e5&&passRun(c.code)){PASSOK=true;if(cur==="pass")render();return}
+ fetch(PAYAPI+"/api/bundle",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:p.token})}).then(function(r){return r.json()}).then(function(j){
+ if(j&&j.ok&&j.code&&passRun(j.code)){PASSOK=true;try{localStorage.setItem("gta6passb",JSON.stringify({code:j.code,t:Date.now()}))}catch(e){}}
+ else if(j&&j.ok===false){PASSOK=false;try{localStorage.removeItem("gta6pass");localStorage.removeItem("gta6passb")}catch(e){}}
+ if(cur==="pass")render()}).catch(function(){})}
 function passUrl(){return LANG==="en"?"/premium/":"/"+LANG+"/premium/"}
-var PASSCATS=[["Chapter guide","h","p"],["Trophies","t"],["Cards","c"],["WAiNK","w"],["Meditations","m"],["Weapons","g","dw"],["Vehicles","v","dv"],["Garages","x"],["Activities","z"],["100% requirements","q"]];
-function passCnt(pre){var all=allKeys().filter(function(k){return pre.slice(1).some(function(p){return k.indexOf(p)===0&&(p!=="g"||k.indexOf("dw")!==0)})});return [all.filter(isOn).length,all.length]}
-function passDays(){var by={},a=hGet(),now=Date.now(),D=864e5;a.forEach(function(e){if(!e.v||!e.t||now-e.t>14*D)return;var d=Math.floor((now-e.t)/D);by[d]=(by[d]||0)+1});var r=[];for(var i=13;i>=0;i--)r.push(by[i]||0);return r}
-function passList(){var L=[],seen={};ITEMS.forEach(function(it){if(seen[it.k])return;seen[it.k]=1;L.push({k:it.k,ic:it.ic,t:strip(it.title).trim(),d:strip(it.desc).trim()})});
- FULL.forEach(function(g){var ic=g[0].split(" ")[0];g[1].forEach(function(c){c[1].forEach(function(it){var k="z"+it[0];if(seen[k])return;seen[k]=1;L.push({k:k,ic:ic,t:it[1],d:T(c[0])+(it[2]?" — "+T(it[2]):"")})})})});return L}
-function passMissKey(t){return /MISSABLE|TIMED|⏱|missable/i.test(t)}
-function passAreas(){var per={};nearList().forEach(function(x){if(isOn(x.k))return;per[x.town]=(per[x.town]||0)+1});return Object.keys(per).filter(function(t){return TBYID[t]}).sort(function(a,b){return per[b]-per[a]}).map(function(t){return [t,per[t]]})}
-function passMiss(){var g=[],n=+CHAP||0;for(var ch=1;ch<=Math.max(n,1);ch++){var ks=[];if(ch===2)CH2ORD().forEach(function(i){var k="h"+i;if(!HIDE[k]&&!isOn(k)&&passMissKey(CH2[i][0]))ks.push(k)});else(CHAPI[ch]||[]).forEach(function(c,i){var k="p"+ch+"_"+i;if(!HIDE[k]&&!isOn(k)&&passMissKey(c[0]))ks.push(k)});if(ks.length)g.push([ch,ks])}
- var it=ITEMS.filter(function(x){return !isOn(x.k)&&/tag m"/.test(x.title)});return [g,it]}
 function vPass(){
  var feats=[["🧭","Your Platinum route","Missable and timed things in your chapter first, then the areas with the most left for you — pick one and get its list."],["⚠️","Missables radar","Every missable and timed thing you haven't done yet, from Chapter 1 up to yours, plus missable collectibles — so nothing slips away."],["📈","Progress history & time to Platinum","How much you ticked each day, your pace, and an estimate of the time left."],["🃏","Card set tracker","The card sets closest to complete, and exactly which cards you still need for each — with where to find them."]];
  if(!passOn()){return '<div class="box passhero"><h2>💎 '+esc(T("Platinum Pass"))+'</h2><div class="d">'+esc(T("Everything else on the site stays free. Platinum Pass adds these extra tools:"))+'</div>'+feats.map(function(f){return '<div class="box" style="margin-top:10px"><h3>'+f[0]+' '+esc(T(f[1]))+'</h3><div class="d">'+esc(T(f[2]))+'</div></div>'}).join("")+'<div class="tools" style="margin-top:12px"><a class="chip on" href="'+passUrl()+'">💎 '+esc(T("Get Platinum Pass"))+'</a><a class="chip" href="'+passUrl()+'#actForm">🔑 '+esc(T("I have a code"))+'</a></div></div>'}
- var h='';
- /* 1. route */
- if(!CHAP)h+='<div class="box"><h2>🧭 '+esc(T("Your Platinum route"))+'</h2><div class="d">'+esc(T("Pick your chapter above to see its warnings and checklist."))+'</div><div class="tools"><button class="chip" data-tab="ch2">🏁 '+esc(T("Chapter guide"))+'</button></div></div>';
- else{var keys=CHAP==="2"?CH2ORD().map(function(i){return "h"+i}):(CHAPI[CHAP]||[]).map(function(c,i){return "p"+CHAP+"_"+i});
-  keys=keys.filter(function(k){return !HIDE[k]&&!isOn(k)});
-  function tt(k){return k.charAt(0)==="h"?CH2[+k.slice(1)][0]:CHAPI[CHAP][+k.split("_")[1]][0]}
-  keys.sort(function(a,b){return (passMissKey(tt(a))?0:1)-(passMissKey(tt(b))?0:1)});
-  h+='<div class="box"><h2>🧭 '+esc(T("Your Platinum route"))+' <span class="tag">'+esc(T("Chapter"))+' '+esc(CHAP)+'</span></h2><div class="d">'+esc(T("Do these first — missable and timed things come before everything else."))+'</div></div>';
-  h+=keys.length?keys.slice(0,6).map(function(k){return '<div class="tlpin">'+tlRow(k)+'</div>'}).join(""):'<div class="box"><div class="d">✅ '+esc(T("Nothing left in this chapter."))+'</div></div>'}
- var ar=passAreas();
- h+='<div class="box"><h2>🗺️ '+esc(T("Best areas to go next"))+'</h2><div class="d">'+esc(T("Areas with the most things you haven't done. Tap one to get its list."))+'</div><div class="tools" style="flex-wrap:wrap">'+ar.slice(0,8).map(function(a){return '<button class="chip'+(a[0]===HERE?' on':'')+'" data-passarea="'+a[0]+'">'+esc(TBYID[a[0]][1])+' <span class="tag">'+a[1]+'</span></button>'}).join("")+'</div></div>';
- if(HERE&&TBYID[HERE]){var near=nearList().filter(function(x){return x.town===HERE&&!isOn(x.k)});h+='<div class="box"><h2>📍 '+esc(TBYID[HERE][1])+' <span class="tag">'+near.length+' '+esc(T("left"))+'</span></h2></div>'+near.slice(0,10).map(function(x){return row(x.k,x.title,x.desc,"")}).join("")+(near.length>10?'<div class="tools"><button class="chip" data-tab="near">'+esc(T("Show all"))+' ('+near.length+')</button></div>':'')}
- /* 2. missables radar */
- var mm=passMiss(),mc=mm[0].reduce(function(a,g){return a+g[1].length},0)+mm[1].length;
- h+='<div class="box warn"><h2>⚠️ '+esc(T("Missables radar"))+' <span class="tag">'+mc+'</span></h2><div class="d">'+esc(T(mc?"Missable and timed things you haven't ticked yet. Things from earlier chapters may already be gone — tick them if you did them.":"Nothing missable left. Nice."))+'</div></div>';
- mm[0].forEach(function(g){var c=CHAP,ks=g[1];CHAP=String(g[0]);var rows=ks.map(function(k){return '<div class="tlpin">'+tlRow(k)+'</div>'}).join("");CHAP=c;h+=dsec("passm"+g[0],'🏁 '+esc(T("Chapter"))+' '+g[0]+(String(g[0])===CHAP?'':' · '+esc(T("earlier chapter")))+' <span class="tag">'+ks.length+'</span>',rows)});
- if(mm[1].length)h+=dsec("passmc",'🃏 '+esc(T("Missable collectibles"))+' <span class="tag">'+mm[1].length+'</span>',mm[1].map(function(x){return row(x.k,x.title,x.desc,links(x.nm,x.ex))}).join(""));
- /* 3. stats */
- var all=allKeys(),done=all.filter(isOn).length,left=all.length-done,days=passDays(),sum=days.reduce(function(a,b){return a+b},0),pace=sum/14,mx=Math.max.apply(null,days.concat([1]));
- h+='<div class="box"><h2>📈 '+esc(T("Progress history & time to Platinum"))+'</h2><div class="grid">'+PASSCATS.map(function(c){var n=passCnt(c);if(!n[1])return "";var p=Math.round(n[0]*100/n[1]);return '<div class="stat"><div class="n">'+p+'%</div><div class="l">'+esc(T(c[0]))+' · '+n[0]+'/'+n[1]+'</div><div class="bar"><i style="width:'+p+'%"></i></div></div>'}).join("")+'</div>';
- h+='<h3 style="margin-top:14px">'+esc(T("Ticked per day (last 14 days)"))+'</h3><div style="display:flex;align-items:flex-end;gap:4px;height:90px;direction:ltr">'+days.map(function(d,i){return '<div title="'+d+'" style="flex:1;background:'+(i===13?'#ffd23f':'#ff2bd6')+';border-radius:3px 3px 0 0;height:'+Math.max(2,Math.round(d*86/mx))+'px"></div>'}).join("")+'</div>';
- h+='<div class="d" style="margin-top:10px">'+(left===0?'🏆 '+esc(T("Everything is done!")):(pace>0?esc(T("At your pace"))+' ('+(Math.round(pace*10)/10)+' '+esc(T("a day"))+'): '+esc(T("about"))+' <b>'+Math.ceil(left/pace)+'</b> '+esc(T("days left"))+' · '+left+' '+esc(T("left")):esc(T("Tick a few things and come back for your estimate."))+' · '+left+' '+esc(T("left"))))+'</div></div>';
- /* 4. card sets */
- var sets=SETS.map(function(s,si){var ks=[];CARDS.forEach(function(c,i){if(c[0]===si&&(c[7]===undefined||c[7]===""))ks.push(i)});return {s:s,si:si,n:ks.length,left:ks.filter(function(i){return !isOn("c"+i)})}}).filter(function(x){return x.n}),
-  fin=sets.filter(function(x){return !x.left.length}).length,open=sets.filter(function(x){return x.left.length}).sort(function(a,b){return a.left.length-b.left.length||b.n-a.n});
- h+='<div class="box"><h2>🃏 '+esc(T("Card set tracker"))+' <span class="tag">'+fin+'/'+sets.length+' '+esc(T("sets complete"))+'</span></h2><div class="d">'+esc(T(open.length?"The sets closest to complete come first. Open one to see the cards you still need.":"Every card set is complete!"))+'</div></div>';
- open.slice(0,6).forEach(function(x){var rows=(x.s[2]?'<div class="d" style="margin:6px 0">🎁 '+esc(x.s[2])+'</div>':'')+x.left.map(function(i){var c=CARDS[i];return row("c"+i,esc(c[1])+colorTag(c[2]),'📍 '+esc(c[4]),links(c[1],"collectible card",c[6]||"card-"+setSlug(SETS[c[0]][0])+"-001"))}).join("");
-  h+=dsec("passset"+x.si,'🃏 '+esc(x.s[0])+' <span class="tag">'+(x.n-x.left.length)+'/'+x.n+'</span> <span class="tag">'+x.left.length+' '+esc(T("to go"))+'</span>',rows)});
- if(open.length>6)h+='<div class="tools"><button class="chip" data-tab="cards">🃏 '+esc(T("All card sets"))+' ('+open.length+')</button></div>';
- return h}
+ return window.__passView()}
 document.addEventListener("click",function(e){var a=e.target.closest("[data-passarea]");if(a){HERE=a.getAttribute("data-passarea");try{localStorage.setItem("gta6here",HERE)}catch(x){}render()}});
 function passBanner(){if(cur==="pass"||cur==="gmap"||passOn())return;var v=document.getElementById("view");if(!v||document.getElementById("passban"))return;var d=document.createElement("div");d.id="passban";d.className="passban";d.innerHTML='<span>💎 <b>'+esc(T("Platinum Pass"))+'</b> — '+esc(T("your route, missables radar, progress & time to Platinum, card set tracker."))+'</span><button class="chip on" data-tab="pass">'+esc(T("See what's inside"))+'</button>';v.insertBefore(d,v.firstChild)}
 var _passRender=render;render=function(){_passRender.apply(this,arguments);passBanner();var hb=document.getElementById("passHb");if(hb){hb.querySelector("span").textContent=window.innerWidth<600?"":T("Platinum Pass");hb.classList.toggle("on",cur==="pass")}};
