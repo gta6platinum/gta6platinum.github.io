@@ -255,6 +255,70 @@ def build(L):
         add("comics-and-book-swaps", "أماكن القصص المصورة وتبادل الكتب", "أماكن القصص المصورة وتبادل الكتب في GTA 6",
             "كل القصص المصورة ونقاط تبادل الكتب في GTA 6 مع أماكنها.", items(mc), "كل القصص المصورة ونقاط تبادل الكتب في GTA 6.")
 
+    # Strangers & Freaks
+    sfa = [g for g in FULL if "Strangers" in g[0]][0][1][0][1]
+    sfb = [g for g in FULL if "Other side strands" in g[0]][0][1][0][1]
+    if L == "en":
+        body = "<h2>Strands that count for the trophy</h2>" + items(sfa) + "<h2>Other side strands (not needed for the trophy)</h2>" + items(sfb)
+        add("strangers-and-freaks", "Strangers & Freaks Locations", "GTA 6 Strangers & Freaks — All %d Strands and Where They Start" % (len(sfa) + len(sfb)),
+            short("Every Strangers & Freaks strand in GTA 6: the %d that count for the trophy, plus %d other side strands, with when and where each one starts." % (len(sfa), len(sfb))),
+            body, "The Strangers & Freaks trophy in GTA 6 needs 8 strands. Here are the strands that count, with the chapter each one opens in, plus the other side strands that don't count but are worth doing.")
+    else:
+        body = "<h2>القصص التي تُحتسب في الكأس</h2>" + items(sfa) + "<h2>قصص جانبية أخرى (لا تُحتسب في الكأس)</h2>" + items(sfb)
+        add("strangers-and-freaks", "مهام الغرباء وغريبي الأطوار", "مهام الغرباء وغريبي الأطوار في GTA 6 — كل الـ %d قصة وأين تبدأ" % (len(sfa) + len(sfb)),
+            short("كل قصص Strangers & Freaks في GTA 6: الـ %d التي تُحتسب في الكأس، و%d قصة جانبية أخرى، مع متى وأين تبدأ كل واحدة." % (len(sfa), len(sfb))),
+            body, "كأس Strangers & Freaks في GTA 6 يحتاج إلى 8 قصص. هذه القصص التي تُحتسب مع الفصل الذي تُفتح فيه، ومعها القصص الجانبية الأخرى التي لا تُحتسب لكنها تستحق اللعب.")
+
+    # AHOL street art
+    ah = sub("AHOL street art & other scans — not in the WAiNK 100", "AHOL street art (own Collections list — not in the WAiNK 100)")
+    if L == "en":
+        add("ahol-street-art", "AHOL Street Art Locations", "All %d GTA 6 AHOL Street Art Locations" % len(ah),
+            short("All %d AHOL street art pieces in GTA 6 with map pins. Scan them with WAiNK; they have their own collection list and don't count toward the WAiNK 100." % len(ah)),
+            items(ah), "Every AHOL street art piece in GTA 6. You scan them with WAiNK, but they sit in their own Collections list and are not part of the 100 WAiNK photos.")
+    else:
+        add("ahol-street-art", "أماكن رسومات AHOL الجدارية", "أماكن رسومات AHOL الجدارية في GTA 6 — كل الـ %d" % len(ah),
+            short("كل رسومات AHOL الجدارية في GTA 6 (%d) مع أماكنها على الخريطة. تصوّرها بـ WAiNK، ولها قائمة مقتنيات خاصة ولا تُحتسب في صور WAiNK المئة." % len(ah)),
+            items(ah), "كل رسومات AHOL الجدارية في GTA 6. تصوّرها بتطبيق WAiNK، لكنها في قائمة مقتنيات خاصة بها وليست من صور WAiNK المئة.")
+
+    # Style magazines
+    sm = sub("Magazines, books & comics", "Style Magazines")
+    if L == "en":
+        add("style-magazines", "Style Magazine Locations", "All %d GTA 6 Style Magazine Locations" % len(sm),
+            short("All %d style magazines in GTA 6 with map pins." % len(sm)), items(sm), "Every style magazine in GTA 6 and where to pick it up.")
+    else:
+        add("style-magazines", "أماكن مجلات الأزياء", "أماكن مجلات الأزياء في GTA 6 — كل الـ %d" % len(sm),
+            short("كل مجلات الأزياء في GTA 6 (%d) مع أماكنها على الخريطة." % len(sm)), items(sm), "كل مجلة أزياء في GTA 6 وأين تجدها.")
+
+    # 100% completion
+    REQ = [
+        ("strangers-and-freaks", "Strangers & Freaks", "8 strands for the trophy", "قصص الغرباء", "8 قصص للكأس"),
+        ("illegal-operations", "Illegal Operations", "39 count for 100%", "العمليات غير القانونية", "39 تُحتسب في الـ 100%"),
+        ("races", "Unique races", "30 of 40", "السباقات الفريدة", "30 من 40"),
+        ("race-challenges", "Race Challenges", "gold medal in 10 of 13", "تحديات السباق", "ذهبية في 10 من 13"),
+        ("stunt-jumps", "Stunts (jumps, bridges, knife flights, BASE jumps)", "300 for 100%", "الاستعراضات (قفزات وجسور وKnife Flights وBASE)", "300 للـ 100%"),
+        ("basketball-hoops", "Basketball hoops", "90 of 100", "سلال كرة السلة", "90 من 100"),
+        ("waink", "WAiNK photos", "100 across 5 sets", "صور WAiNK", "100 من 5 مجموعات"),
+        ("meditation-spots", "Meditations", "15 of 18", "التأمل", "15 من 18"),
+        ("magazines-and-books", "Magazines & books", "30 of 34 unique titles", "المجلات والكتب", "30 من 34 عنواناً"),
+        ("cocaine-flamingos", "Cocaine flamingos", "100 of 125", "طيور فلامنغو الكوكايين", "100 من 125"),
+        ("underwater-discoveries", "Underwater discoveries", "all 33", "الاكتشافات تحت الماء", "كل الـ 33"),
+        ("unique-weapons", "Unique weapons", "count toward 100%", "الأسلحة الفريدة", "تُحتسب في الـ 100%"),
+    ]
+    pre = "/ar/" if L == "ar" else "/"
+    rb = ["<ol>"]
+    for sl, en, en2, ar, ar2 in REQ:
+        nm, req = (ar, ar2) if L == "ar" else (en, en2)
+        rb.append('<li><b><a href="%s%s/">%s</a></b><span class="d">%s</span></li>' % (pre, sl, e(nm), e(req)))
+    rb.append("</ol>")
+    if L == "en":
+        add("100-percent-completion", "100% Completion Checklist", "GTA 6 100% Completion Checklist — Everything You Need",
+            short("What GTA 6's 100% completion (A Long Road) needs: strands, races, stunts, hoops, WAiNK photos, meditations, magazines, flamingos and more, each linked to its full map list."),
+            "".join(rb), "The A Long Road trophy needs 100% completion. This is what counts and how many of each you need. Tap any line for the full list with map pins.")
+    else:
+        add("100-percent-completion", "قائمة الإنجاز 100%", "قائمة الإنجاز 100% في GTA 6 — كل ما تحتاج إليه",
+            short("ما تحتاج إليه للإنجاز 100% في GTA 6 (كأس A Long Road): القصص والسباقات والاستعراضات والسلال وصور WAiNK والتأمل والمجلات والفلامنغو وغيرها، مع رابط لكل قائمة على الخريطة."),
+            "".join(rb), "كأس A Long Road يحتاج إلى إنجاز 100%. هذا ما يُحتسب وكم تحتاج من كل نوع. اضغط أي سطر لترى القائمة كاملة مع أماكنها على الخريطة.")
+
     # WAiNK
     sep = "، " if L == "ar" else ", "
     wb = []
