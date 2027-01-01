@@ -282,7 +282,7 @@ async function check(env, body) {
 async function passStat(env, c, body) {
   try {
     const day = new Date().toISOString().slice(0, 10);
-    if (!(await env.KV.get("codes:" + day))) { await env.KV.put("codes:" + day, "1", { expirationTtl: 60 * 60 * 24 * 3 }); await licStats(env); }
+    if (!(await env.KV.get("codes2:" + day))) { await env.KV.put("codes2:" + day, "1", { expirationTtl: 60 * 60 * 24 * 3 }); await licStats(env); }
     if (c.ok && c.code) {
       const seen = "seen:" + day + ":" + c.code;
       if (await env.KV.get(seen)) return;
