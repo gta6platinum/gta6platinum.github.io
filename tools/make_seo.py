@@ -23,6 +23,34 @@ FULL, TROPHIES, CARDS, MIS, WAINK, CHAPI, GARAGES, IMGS, IMGSUB, SETS, DT = [
     grab(k) for k in ["FULL", "TROPHIES", "CARDS", "MIS", "WAINK", "CHAPI", "GARAGES", "IMGS", "IMGSUB", "SETS", "DT"]]
 CODES, MED, PEOPLE, VALL, WALL, CH2 = [grab(k) for k in ["CODES", "MED", "PEOPLE", "VALL", "WALL", "CH2"]]
 AR = DT["ar"]
+NEWL = ("es", "de", "fr", "pt")
+LANGS = ("en", "ar") + NEWL
+import re as _re
+_SEOT_F = os.path.join(os.path.dirname(os.path.abspath(__file__)), "seo_i18n.json")
+SEOT = json.load(open(_SEOT_F, encoding="utf-8")) if os.path.exists(_SEOT_F) else {}
+MISSING = {}
+_NUM = _re.compile(r"(?<!GTA )(?<![\w{])\d[\d,.]*\d(?!\w)|(?<!GTA )(?<![\w{])\d(?!\w)")
+
+
+def TT(L, s):
+    """Translate page copy for the newer languages. Numbers are swapped for {0},{1}... so counts can change."""
+    if L in ("en", "ar") or not s:
+        return s
+    nums = []
+    def _k(m):
+        nums.append(m.group(0)); return "{%d}" % (len(nums) - 1)
+    key = _NUM.sub(_k, s)
+    v = SEOT.get(L, {}).get(key)
+    if v is None:
+        MISSING.setdefault(L, set()).add(key)
+        return s
+    for i, n in enumerate(nums):
+        v = v.replace("{%d}" % i, n)
+    return v
+
+
+def pre(L):
+    return "/" if L == "en" else "/%s/" % L
 TODAY = datetime.date.today().isoformat()
 e = lambda s: html.escape(str(s), quote=True)
 
@@ -70,22 +98,52 @@ document.querySelectorAll('img[data-tid]').forEach(function(i){io.observe(i)})})
 
 UI = {
     "en": dict(pin="Map pin", photo="Photo: ", track="Track these in the free checklist →",
-               saves="The checklist saves your progress on your phone, works in English, Arabic and Spanish, and has every other collectible too.",
+               saves="The checklist saves your progress on your phone, works in six languages, and has every other collectible too.",
                open="Open the full checklist →", more="More GTA 6 guides:", home="Home", updated="Updated",
                credit="Locations and photos credited to their GTABase contributors · Free, no ads", other="العربية", cards="cards",
                chapter="Chapter %s", trophy="Trophy", grade="Grade", how="How to unlock", garage="Garage", loc="Location", price="Price",
                get="How to get it", all_guides="All guides"),
     "ar": dict(pin="مكانه على الخريطة", photo="تصوير: ", track="تابعها في القائمة المجانية ←",
-               saves="تحفظ القائمة تقدّمك على هاتفك، وتعمل بالعربية والإنجليزية والإسبانية، وفيها كل المقتنيات الأخرى.",
+               saves="تحفظ القائمة تقدّمك على هاتفك، وتعمل بست لغات، وفيها كل المقتنيات الأخرى.",
                open="افتح القائمة الكاملة ←", more="أدلة GTA 6 أخرى:", home="الرئيسية", updated="آخر تحديث",
                credit="الأماكن والصور منسوبة إلى أصحابها في GTABase · مجاني وبلا إعلانات", other="English", cards="بطاقة",
                chapter="الفصل %s", trophy="الكأس", grade="الدرجة", how="طريقة الحصول عليه", garage="المرآب", loc="المكان", price="السعر",
                get="كيف تحصل عليه", all_guides="كل الأدلة"),
+    "es": dict(pin="En el mapa", photo="Foto: ", track="Márcalos en la checklist gratis →",
+               saves="La checklist guarda tu progreso en el móvil, funciona en seis idiomas y tiene todos los demás coleccionables.",
+               open="Abrir la checklist completa →", more="Más guías de GTA 6:", home="Inicio", updated="Actualizado",
+               credit="Ubicaciones y fotos con crédito a sus autores de GTABase · Gratis, sin anuncios", other="English", cards="cartas",
+               chapter="Capítulo %s", trophy="Trofeo", grade="Tipo", how="Cómo conseguirlo", garage="Garaje", loc="Ubicación", price="Precio",
+               get="Cómo conseguirlo", all_guides="Todas las guías"),
+    "de": dict(pin="Auf der Karte", photo="Foto: ", track="In der kostenlosen Checkliste abhaken →",
+               saves="Die Checkliste speichert deinen Fortschritt auf dem Handy, gibt es in sechs Sprachen und enthält alle anderen Sammelobjekte.",
+               open="Komplette Checkliste öffnen →", more="Weitere GTA 6 Guides:", home="Start", updated="Aktualisiert",
+               credit="Fundorte und Fotos mit Nennung der GTABase-Autoren · Kostenlos, ohne Werbung", other="English", cards="Karten",
+               chapter="Kapitel %s", trophy="Trophäe", grade="Stufe", how="So bekommst du sie", garage="Garage", loc="Ort", price="Preis",
+               get="So bekommst du sie", all_guides="Alle Guides"),
+    "fr": dict(pin="Sur la carte", photo="Photo : ", track="Coche-les dans la checklist gratuite →",
+               saves="La checklist sauvegarde ta progression sur ton téléphone, existe en six langues et contient tous les autres objets à collectionner.",
+               open="Ouvrir la checklist complète →", more="Autres guides GTA 6 :", home="Accueil", updated="Mis à jour",
+               credit="Emplacements et photos crédités à leurs auteurs sur GTABase · Gratuit, sans pub", other="English", cards="cartes",
+               chapter="Chapitre %s", trophy="Trophée", grade="Type", how="Comment l'obtenir", garage="Garage", loc="Lieu", price="Prix",
+               get="Comment l'obtenir", all_guides="Tous les guides"),
+    "pt": dict(pin="No mapa", photo="Foto: ", track="Marque na checklist grátis →",
+               saves="A checklist salva seu progresso no celular, funciona em seis idiomas e tem todos os outros colecionáveis.",
+               open="Abrir a checklist completa →", more="Mais guias de GTA 6:", home="Início", updated="Atualizado",
+               credit="Locais e fotos com crédito aos autores do GTABase · Grátis, sem anúncios", other="English", cards="cartas",
+               chapter="Capítulo %s", trophy="Troféu", grade="Tipo", how="Como conseguir", garage="Garagem", loc="Local", price="Preço",
+               get="Como conseguir", all_guides="Todos os guias"),
 }
 GR = {"en": {"P": "Platinum", "G": "Gold", "S": "Silver", "B": "Bronze"},
-      "ar": {"P": "بلاتيني", "G": "ذهبي", "S": "فضي", "B": "برونزي"}}
+      "ar": {"P": "بلاتيني", "G": "ذهبي", "S": "فضي", "B": "برونزي"},
+      "es": {"P": "Platino", "G": "Oro", "S": "Plata", "B": "Bronce"},
+      "de": {"P": "Platin", "G": "Gold", "S": "Silber", "B": "Bronze"},
+      "fr": {"P": "Platine", "G": "Or", "S": "Argent", "B": "Bronze"},
+      "pt": {"P": "Platina", "G": "Ouro", "S": "Prata", "B": "Bronze"}}
 REG = {"en": {"VC": "Vice City", "VB": "Vice Beach", "VD": "Vice-Dale County", "MA": "Mariana County", "LE": "Leonard County", "KE": "Kelly County", "LU": "Lummox County", "UN": ""},
        "ar": {"VC": "Vice City", "VB": "Vice Beach", "VD": "مقاطعة Vice-Dale", "MA": "مقاطعة Mariana", "LE": "مقاطعة Leonard", "KE": "مقاطعة Kelly", "LU": "مقاطعة Lummox", "UN": ""}}
+for _L, _c in (("es", "Condado de %s"), ("de", "%s County"), ("fr", "Comté de %s"), ("pt", "Condado de %s")):
+    REG[_L] = {"VC": "Vice City", "VB": "Vice Beach", "VD": _c % "Vice-Dale", "MA": _c % "Mariana", "LE": _c % "Leonard", "KE": _c % "Kelly", "LU": _c % "Lummox", "UN": ""}
 
 
 ALIAS = {"Races": ["Unique races", "Race Challenges"]}
@@ -198,11 +256,13 @@ SIMPLE = [
 
 def build(L):
     u = UI[L]
-    tr = (lambda s: AR.get(s, s)) if L == "ar" else (lambda s: s)
+    D = DT.get(L, {}) if L != "en" else {}
+    tr = lambda s: D.get(s, s)
+    X = lambda s: TT(L, s)
     P = []
 
     def pin(id_):
-        return '<a class="pin" href="/#pin=%s">%s</a>' % (e(id_), u["pin"])
+        return '<a class="pin" href="%s#pin=%s">%s</a>' % (pre(L), e(id_), u["pin"])
 
     def thumb(id_):
         if id_ not in IMGS:
@@ -221,16 +281,19 @@ def build(L):
         return "".join(out)
 
     def intro(lead):
-        return '<p class="lead">%s</p><a class="cta" href="/">%s</a><p class="lead" style="font-size:15px">%s</p>' % (
-            e(lead), u["track"], u["saves"])
+        return '<p class="lead">%s</p><a class="cta" href="%s">%s</a><p class="lead" style="font-size:15px">%s</p>' % (
+            e(lead), pre(L), u["track"], u["saves"])
 
     def add(slug, kw, h1, desc, body, lead):
+        if L in NEWL:
+            kw, h1, lead = X(kw), X(h1), X(lead)
+            desc = short(lead)
         P.append((slug, kw, h1, desc, intro(lead) + body))
 
     for slug, grp, name, kw, lead, kwa, leada in SIMPLE:
         lst = sub(grp, name)
         n = len(lst)
-        if L == "en":
+        if L != "ar":
             add(slug, kw, "All %d GTA 6 %s" % (n, kw),
                 short("All %d GTA 6 %s with map pins. %s" % (n, kw.lower(), rest(lead))), items(lst), lead)
         else:
@@ -238,7 +301,7 @@ def build(L):
                 short("%s في GTA 6: كل الـ %d مع مكانها على الخريطة. %s" % (kwa, n, rest(leada))), items(lst), leada)
 
     hoops = [g for g in FULL if "Basketball" in g[0]][0][1][0][1]
-    if L == "en":
+    if L != "ar":
         add("basketball-hoops", "Basketball Hoop Locations", "All %d GTA 6 Basketball Hoop Locations" % len(hoops),
             "All %d GTA 6 basketball hoops with map pins — you need 90 of 100 for 100%% completion." % len(hoops),
             items(hoops), "Every basketball hoop in GTA 6. You need 90 of the 100 for 100% completion.")
@@ -248,7 +311,7 @@ def build(L):
             items(hoops), "كل سلة كرة سلة في GTA 6. تحتاج إلى 90 من الـ 100 للـ 100%.")
 
     mc = sub("Magazines, books & comics", "Comics") + sub("Magazines, books & comics", "Book Swaps")
-    if L == "en":
+    if L != "ar":
         add("comics-and-book-swaps", "Comics & Book Swap Locations", "GTA 6 Comics & Book Swap Locations",
             "Every comic and book swap in GTA 6 with map pins.", items(mc), "All comics and book swaps in GTA 6.")
     else:
@@ -258,8 +321,8 @@ def build(L):
     # Strangers & Freaks
     sfa = [g for g in FULL if "Strangers" in g[0]][0][1][0][1]
     sfb = [g for g in FULL if "Other side strands" in g[0]][0][1][0][1]
-    if L == "en":
-        body = "<h2>Strands that count for the trophy</h2>" + items(sfa) + "<h2>Other side strands (not needed for the trophy)</h2>" + items(sfb)
+    if L != "ar":
+        body = "<h2>%s</h2>" % e(X("Strands that count for the trophy")) + items(sfa) + "<h2>%s</h2>" % e(X("Other side strands (not needed for the trophy)")) + items(sfb)
         add("strangers-and-freaks", "Strangers & Freaks Locations", "GTA 6 Strangers & Freaks — All %d Strands and Where They Start" % (len(sfa) + len(sfb)),
             short("Every Strangers & Freaks strand in GTA 6: the %d that count for the trophy, plus %d other side strands, with when and where each one starts." % (len(sfa), len(sfb))),
             body, "The Strangers & Freaks trophy in GTA 6 needs 8 strands. Here are the strands that count, with the chapter each one opens in, plus the other side strands that don't count but are worth doing.")
@@ -271,7 +334,7 @@ def build(L):
 
     # AHOL street art
     ah = sub("AHOL street art & other scans — not in the WAiNK 100", "AHOL street art (own Collections list — not in the WAiNK 100)")
-    if L == "en":
+    if L != "ar":
         add("ahol-street-art", "AHOL Street Art Locations", "All %d GTA 6 AHOL Street Art Locations" % len(ah),
             short("All %d AHOL street art pieces in GTA 6 with map pins. Scan them with WAiNK; they have their own collection list and don't count toward the WAiNK 100." % len(ah)),
             items(ah), "Every AHOL street art piece in GTA 6. You scan them with WAiNK, but they sit in their own Collections list and are not part of the 100 WAiNK photos.")
@@ -282,7 +345,7 @@ def build(L):
 
     # Style magazines
     sm = sub("Magazines, books & comics", "Style Magazines")
-    if L == "en":
+    if L != "ar":
         add("style-magazines", "Style Magazine Locations", "All %d GTA 6 Style Magazine Locations" % len(sm),
             short("All %d style magazines in GTA 6 with map pins." % len(sm)), items(sm), "Every style magazine in GTA 6 and where to pick it up.")
     else:
@@ -304,13 +367,13 @@ def build(L):
         ("underwater-discoveries", "Underwater discoveries", "all 33", "الاكتشافات تحت الماء", "كل الـ 33"),
         ("unique-weapons", "Unique weapons", "count toward 100%", "الأسلحة الفريدة", "تُحتسب في الـ 100%"),
     ]
-    pre = "/ar/" if L == "ar" else "/"
+    pp_ = pre(L)
     rb = ["<ol>"]
     for sl, en, en2, ar, ar2 in REQ:
-        nm, req = (ar, ar2) if L == "ar" else (en, en2)
-        rb.append('<li><b><a href="%s%s/">%s</a></b><span class="d">%s</span></li>' % (pre, sl, e(nm), e(req)))
+        nm, req = (ar, ar2) if L == "ar" else (X(en), X(en2))
+        rb.append('<li><b><a href="%s%s/">%s</a></b><span class="d">%s</span></li>' % (pp_, sl, e(nm), e(req)))
     rb.append("</ol>")
-    if L == "en":
+    if L != "ar":
         add("100-percent-completion", "100% Completion Checklist", "GTA 6 100% Completion Checklist — Everything You Need",
             short("What GTA 6's 100% completion (A Long Road) needs: strands, races, stunts, hoops, WAiNK photos, meditations, magazines, flamingos and more, each linked to its full map list."),
             "".join(rb), "The A Long Road trophy needs 100% completion. This is what counts and how many of each you need. Tap any line for the full list with map pins.")
@@ -328,7 +391,7 @@ def build(L):
             parts = [tr(r[1]) if len(r) > 1 else "", REG[L].get(r[2], r[2]) if len(r) > 2 else ""]
             wb.append("<li><b>%s</b><span class=\"d\">%s</span></li>" % (e(r[0]), e(sep.join(x for x in parts if x))))
         wb.append("</ol>")
-    if L == "en":
+    if L != "ar":
         add("waink", "WAiNK Photo Locations", "All GTA 6 WAiNK Photo Locations (Landmarks, Curiosities, Sculptures)",
             "Every WAiNK landmark, curiosity, sculpture and No Flusher tag in GTA 6 — the full photo-collectible list.",
             "".join(wb), "The WAiNK photo collectibles in GTA 6: landmarks, curiosities, sculptures and No Flusher tags.")
@@ -355,7 +418,7 @@ def build(L):
                 e(c[1]), (' <span class="tag">%s</span>' % e(tr(c[2]))) if c[2] else "", e(tr(c[4])), (" — " + e(rg)) if rg else ""))
         cb.append("</ol>")
     nc, nl = sum(s[1] for s in SETS), len(CARDS)
-    if L == "en":
+    if L != "ar":
         add("collectible-cards", "Collectible Card Locations", "GTA 6 Collectible Card Locations — All %d Cards in %d Sets (%d Spots Mapped)" % (nc, len(SETS), nl),
             "Every GTA 6 collectible card by set — %d cards across %d sets, including the missable Starlet Motel cards." % (nc, len(SETS)),
             "".join(cb), "GTA 6 has %d collectible cards across %d sets. %d card spots are mapped (some cards turn up in more than one place). Some cards are missable: the Starlet Motel ones lock after Chapter 2." % (nc, len(SETS), nl))
@@ -369,7 +432,7 @@ def build(L):
     for t in TROPHIES:
         tb.append("<tr><td><b>%s</b></td><td>%s</td><td>%s</td></tr>" % (e(t[0]), GR[L].get(t[1], t[1]), e(tr(t[3])) if len(t) > 3 else ""))
     tb.append("</table>")
-    if L == "en":
+    if L != "ar":
         add("trophies", "Trophy List", "GTA 6 Trophy List — All %d Trophies & How to Unlock Them" % len(TROPHIES),
             "The full GTA 6 trophy list: all %d trophies with how to unlock each one, including the hidden and missable ones." % len(TROPHIES),
             "".join(tb), "Every GTA 6 trophy and how to get it. Use the checklist to tick them off as you go.")
@@ -387,7 +450,7 @@ def build(L):
             mb.append("<li><b>%s</b><span class=\"d\">%s</span>%s</li>" % (
                 e(tr(r[0])), e(tr(r[1])), pin(r[2]) if len(r) > 2 and r[2] and not r[2].startswith("?") else ""))
         mb.append("</ol>")
-    if L == "en":
+    if L != "ar":
         add("missables", "Missables by Chapter", "GTA 6 Missables — Everything You Can Miss, Chapter by Chapter",
             "Every missable in GTA 6 by chapter: cards, meditations, garages and trophies that lock forever once a chapter ends.",
             "".join(mb), "GTA 6 has no mission replay, so some things are gone for good once you move on. Here is everything to clear before each chapter ends.")
@@ -403,7 +466,7 @@ def build(L):
         sb.extend("<li><b>%s</b></li>" % e(x) for x in ch[1])
         sb.append("</ol>")
     nm = sum(len(c[1]) for c in MIS)
-    if L == "en":
+    if L != "ar":
         add("story-missions", "Story Mission List", "GTA 6 Story Missions — Full List of All %d Main Missions in Order" % nm,
             "The full list of GTA 6 story missions in order, chapter by chapter (%d missions)." % nm,
             "".join(sb), "Every main story mission in GTA 6, in order, split by chapter.")
@@ -418,7 +481,7 @@ def build(L):
         gb.append("<tr><td><b>%s</b></td><td>%s</td><td>%s</td><td>%s</td></tr>" % (
             e(tr(g[0])), e(tr(g[1])), e(tr(g[2])), e(" — ".join(tr(x) for x in g[3:] if x))))
     gb.append("</table>")
-    if L == "en":
+    if L != "ar":
         add("garages", "Garage Locations", "All GTA 6 Garages — Locations, Prices & How to Unlock",
             "Every garage in GTA 6 with location, price and how to unlock it. Each garage you buy adds parking space.",
             "".join(gb), "Every garage in GTA 6, what it costs and how to unlock it.")
@@ -427,11 +490,11 @@ def build(L):
             "كل مرآب في GTA 6 مع مكانه وسعره وطريقة فتحه. كل مرآب تشتريه يضيف لك مكاناً لسيارة.",
             "".join(gb), "كل مرآب في GTA 6، وكم سعره، وكيف تفتحه.")
     # Safe & door codes
-    cdb = ["<table><tr><th>%s</th><th>%s</th><th>%s</th></tr>" % (("Code", "Where", "Notes") if L == "en" else ("الرمز", "المكان", "ملاحظات"))]
+    cdb = ["<table><tr><th>%s</th><th>%s</th><th>%s</th></tr>" % (tuple(X(x) for x in ("Code", "Where", "Notes")) if L != "ar" else ("الرمز", "المكان", "ملاحظات"))]
     for c in CODES:
         cdb.append("<tr><td><b>%s</b></td><td>%s</td><td>%s</td></tr>" % (e(tr(c[0])), e(tr(c[1])), e(tr(c[2])) + ((" — " + e(tr(c[3]))) if len(c) > 3 and c[3] else "")))
     cdb.append("</table>")
-    if L == "en":
+    if L != "ar":
         add("safe-codes", "Safe & Door Codes", "All GTA 6 Safe Codes & Door Codes (%d)" % len(CODES),
             "Every known GTA 6 safe code and keypad door code: Kingpin Bowling 0300, Brooks Boatworks 6823, La Cascara 6969 and more.",
             "".join(cdb), "Every safe and keypad code found in GTA 6 so far. Store, bank and jewelry safes change every robbery — look for a note or screen nearby.")
@@ -445,7 +508,7 @@ def build(L):
     for m in MED:
         mdb.append("<li><b>%s</b><span class=\"d\">%s — %s</span></li>" % (e(tr(m[0])), e(tr(m[1])), e(tr(m[4])) if len(m) > 4 else ""))
     mdb.append("</ol>")
-    if L == "en":
+    if L != "ar":
         add("meditation-spots", "Meditation Spots", "All GTA 6 Meditation Spots — 18 Meditations at 10 Locations",
             "Every GTA 6 meditation spot for the Positive Mental Attitude trophy: 10 locations, 18 meditations, and which ones need both Jason and Lucia.",
             "".join(mdb), "Meditate at every spot for the Positive Mental Attitude trophy. Most spots count once for Jason and once for Lucia; 100% needs 15 of 18.")
@@ -463,7 +526,7 @@ def build(L):
         if pp[8]:
             smb.append('<p class="d">⚠️ %s</p>' % e(tr(pp[8])))
         smb.append("<ol>" + "".join("<li><b>%s</b>%s</li>" % (e(m[0]), ('<span class="d">%s</span>' % e(tr(m[1]))) if m[1] else "") for m in pp[9]) + "</ol>")
-    if L == "en":
+    if L != "ar":
         add("side-missions", "Side Missions (Strangers & Freaks)", "All GTA 6 Side Missions — Strangers & Freaks, Where They Start",
             "Every GTA 6 side mission (Strangers & Freaks) with where it starts, which chapter, missable warnings and which 8 count for the trophy.",
             "".join(smb), "Every side questline in GTA 6, in the order they open, with where each one starts and what you can miss.")
@@ -473,11 +536,11 @@ def build(L):
             "".join(smb), "كل سلاسل المهمات الجانبية في GTA 6 بترتيب فتحها، مع مكان بداية كل منها وما قد يفوتك.")
 
     # All vehicles
-    vb = ["<table><tr><th>%s</th><th>%s</th><th>%s</th></tr>" % (("Vehicle", "Class / maker", "Based on") if L == "en" else ("المركبة", "الفئة / الشركة", "مأخوذة من"))]
+    vb = ["<table><tr><th>%s</th><th>%s</th><th>%s</th></tr>" % (tuple(X(x) for x in ("Vehicle", "Class / maker", "Based on")) if L != "ar" else ("المركبة", "الفئة / الشركة", "مأخوذة من"))]
     for v in sorted(VALL, key=lambda x: (x[2], x[1])):
         vb.append("<tr><td><b>%s</b>%s</td><td>%s</td><td>%s</td></tr>" % (e(v[1]), ('<span class="d">%s</span>' % e(tr(v[10]))) if len(v) > 10 and v[10] else "", e(v[2] + " · " + v[3]), e(v[4])))
     vb.append("</table>")
-    if L == "en":
+    if L != "ar":
         add("all-vehicles", "All Vehicles", "Every GTA 6 Vehicle — All %d Cars, Bikes, Boats & Aircraft" % len(VALL),
             "The full GTA 6 vehicle list: all %d cars, bikes, boats, planes and helicopters with class, maker and the real car each is based on." % len(VALL),
             "".join(vb), "Every vehicle in GTA 6, sorted by class, with the real-life model it's based on and where to find the special ones.")
@@ -487,11 +550,11 @@ def build(L):
             "".join(vb), "كل مركبة في GTA 6 مرتبة حسب الفئة، مع الموديل الحقيقي المأخوذة منه ومكان المميزة منها.")
 
     # All weapons
-    wb2 = ["<table><tr><th>%s</th><th>%s</th><th>%s</th></tr>" % (("Weapon", "Class / maker", "How to get") if L == "en" else ("السلاح", "الفئة / الشركة", "كيف تحصل عليه"))]
+    wb2 = ["<table><tr><th>%s</th><th>%s</th><th>%s</th></tr>" % (tuple(X(x) for x in ("Weapon", "Class / maker", "How to get")) if L != "ar" else ("السلاح", "الفئة / الشركة", "كيف تحصل عليه"))]
     for w in sorted(WALL, key=lambda x: (x[2], x[1])):
         wb2.append("<tr><td><b>%s</b></td><td>%s</td><td>%s</td></tr>" % (e(w[1]), e(w[2] + (" · " + w[4] if w[4] else "")), e(tr(w[9])) if len(w) > 9 and w[9] else ""))
     wb2.append("</table>")
-    if L == "en":
+    if L != "ar":
         add("all-weapons", "All Weapons", "Every GTA 6 Weapon — All %d Guns, Unique Variants & Where to Get Them" % len(WALL),
             "The full GTA 6 weapon list: all %d weapons including unique variants, with the shop or spot where each one is found." % len(WALL),
             "".join(wb2), "Every weapon in GTA 6 — standard guns and unique variants — with the shop or spot for each one.")
@@ -503,47 +566,47 @@ def build(L):
 
 
 def url(L, slug):
-    return "%s/%s%s/" % (SITE, "ar/" if L == "ar" else "", slug)
+    return "%s%s%s/" % (SITE, pre(L), slug)
 
 
 def render(L, P, slug, kw, h1, desc, body):
     u = UI[L]
     MD = mdate(url(L, slug), h1 + desc + body)
     me, other = url(L, slug), url("ar" if L == "en" else "en", slug)
+    oth_l = "ar" if L == "en" else "en"
     ld = {"@context": "https://schema.org", "@type": "Article", "headline": h1, "description": desc, "inLanguage": L,
           "dateModified": MD, "mainEntityOfPage": me, "publisher": {"@type": "Organization", "name": "GTA Guide to Platinum", "url": SITE + "/"}}
     crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "GTA Guide to Platinum", "item": SITE + "/"},
+        {"@type": "ListItem", "position": 1, "name": "GTA Guide to Platinum", "item": SITE + pre(L)},
         {"@type": "ListItem", "position": 2, "name": kw, "item": me}]}
     nav = '<nav class="more"><b>%s</b><br>%s</nav>' % (u["more"], "".join(
         '<a href="%s">%s</a>' % (url(L, s), e(k)) for s, k, *_ in P if s != slug))
-    alt = '<link rel="alternate" hreflang="en" href="%s"><link rel="alternate" hreflang="ar" href="%s"><link rel="alternate" hreflang="x-default" href="%s">' % (
-        url("en", slug), url("ar", slug), url("en", slug))
+    alt = "".join('<link rel="alternate" hreflang="%s" href="%s">' % (x, url(x, slug)) for x in LANGS) + '<link rel="alternate" hreflang="x-default" href="%s">' % url("en", slug)
     return """<!DOCTYPE html><html lang="%s" dir="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%s | GTA Guide to Platinum</title><meta name="description" content="%s"><link rel="canonical" href="%s">%s
 <meta property="og:type" content="article"><meta property="og:url" content="%s"><meta property="og:title" content="%s"><meta property="og:description" content="%s">
 <meta property="og:image" content="%s/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg"><meta property="og:site_name" content="GTA Guide to Platinum"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://gta6platinum.com/og.jpg">
 <script type="application/ld+json">%s</script><script type="application/ld+json">%s</script><style>%s</style></head><body>
-<header><a href="/">GTA Guide to Platinum</a><a href="%s" hreflang="%s">%s</a></header><main><p style="font-size:14px;margin:0"><a href="/">%s</a> › %s</p><h1>%s</h1>%s%s
-<a class="cta" href="/">%s</a></main>
+<header><a href="%s">GTA Guide to Platinum</a><a href="%s" hreflang="%s">%s</a></header><main><p style="font-size:14px;margin:0"><a href="%s">%s</a> › %s</p><h1>%s</h1>%s%s
+<a class="cta" href="%s">%s</a></main>
 <footer>%s %s · %s · <a href="/">gta6platinum.com</a></footer>%s</body></html>""" % (
         L, "rtl" if L == "ar" else "ltr", e(h1), e(desc), me, alt, me, e(h1), e(desc), SITE,
         json.dumps(ld, ensure_ascii=False), json.dumps(crumbs, ensure_ascii=False), CSS,
-        other, "ar" if L == "en" else "en", u["other"], u["home"], e(kw), e(h1), body, nav, u["open"], u["updated"], MD, u["credit"], THUMB_JS)
+        pre(L), other, oth_l, u["other"], pre(L), u["home"], e(kw), e(h1), body, nav, pre(L), u["open"], u["updated"], MD, u["credit"], THUMB_JS)
 
 
 urls = [SITE + "/"]
 count = 0
-for L in ("en", "ar"):
+for L in LANGS:
     P = build(L)
-    base = os.path.join(ROOT, "ar") if L == "ar" else ROOT
+    base = ROOT if L == "en" else os.path.join(ROOT, L)
     u = UI[L]
     hub = "<ul>" + "".join('<li><a href="%s"><b>%s</b></a><span class="d">%s</span></li>' % (url(L, s), e(h), e(dd)) for s, k, h, dd, b in P) + "</ul>"
-    hub_intro = '<p class="lead">%s</p><a class="cta" href="/">%s</a>' % (
-        e("Pick a guide below, or open the interactive checklist to track everything at once." if L == "en"
-          else "اختر الدليل الذي تريده، أو افتح القائمة التفاعلية وتابع كل شيء دفعة واحدة."), u["track"])
-    title = "Every GTA 6 Collectible & Trophy Guide" if L == "en" else "كل أدلة GTA 6 بالعربية: المقتنيات والكؤوس"
-    desc = ("All GTA 6 collectible location guides in one place — meteorites, cards, watches, weapons, WAiNK, trophies and missables." if L == "en"
+    hub_intro = '<p class="lead">%s</p><a class="cta" href="%s">%s</a>' % (
+        e(TT(L, "Pick a guide below, or open the interactive checklist to track everything at once.") if L != "ar"
+          else "اختر الدليل الذي تريده، أو افتح القائمة التفاعلية وتابع كل شيء دفعة واحدة."), pre(L), u["track"])
+    title = TT(L, "Every GTA 6 Collectible & Trophy Guide") if L != "ar" else "كل أدلة GTA 6 بالعربية: المقتنيات والكؤوس"
+    desc = (TT(L, "All GTA 6 collectible location guides in one place — meteorites, cards, watches, weapons, WAiNK, trophies and missables.") if L != "ar"
             else "كل أدلة أماكن المقتنيات في GTA 6 بمكان واحد — النيازك والبطاقات والساعات والأسلحة وWAiNK والكؤوس والأشياء التي قد تفوتك.")
     P.append(("guides", u["all_guides"], title, desc, hub_intro + hub))
     for slug, kw, h1, dsc, body in P:
@@ -559,3 +622,5 @@ open(os.path.join(ROOT, "sitemap.xml"), "w").write(
 json.dump(DATES, open(DATES_F, "w"), indent=0, sort_keys=True)
 open(os.path.join(ROOT, "robots.txt"), "w").write("User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n" % SITE)
 print("pages:", count)
+json.dump({k: sorted(v) for k, v in MISSING.items()}, open("/tmp/seo_missing.json", "w"), ensure_ascii=False, indent=0)
+print("missing:", {k: len(v) for k, v in MISSING.items()})

@@ -68,6 +68,7 @@ def _key(p):
     return (_ORDER.index(sl) if sl in _ORDER else 99, sl)
 for p in sorted(_pages,key=_key):
     sl=p.strip('/').split('/')[-1]
+    if p.split('/')[0] in ('es','de','fr','pt'): continue
     if p.startswith('ar/'):
         l=_arlab(p)
         if l:_ar.append('<a href="/%s" lang="ar">%s</a>'%(p,_html.escape(l)))
@@ -82,6 +83,7 @@ _css=('<style>#seoGuides{max-width:860px;margin:0 auto;padding:16px 16px 130px;f
 nav=(_css+'<nav id="seoGuides" aria-label="Guides">'
  '<section dir="ltr" lang="en"><h2>GTA 6 location guides</h2><div class="gl">'+''.join(_en)+'</div></section>'
  '<section dir="rtl" lang="ar"><h2>أدلة GTA 6 بالعربية</h2><div class="gl">'+''.join(_ar)+'</div></section>'
+ '<section><h2>GTA 6 guides in more languages</h2><div class="gl"><a href="/es/guides/" lang="es">Guías en español</a><a href="/de/guides/" lang="de">Guides auf Deutsch</a><a href="/fr/guides/" lang="fr">Guides en français</a><a href="/pt/guides/" lang="pt">Guias em português</a></div></section>'
  '</nav><script>(function(){try{if((localStorage.getItem("gta6lang")||"")==="ar"){var n=document.getElementById("seoGuides");n.insertBefore(n.children[1],n.children[0])}}catch(e){}})()</script>')
 s=open('index.html').read();i=s.rindex('</body>');s=s[:i]+nav+'\n'+s[i:];open('index.html','w').write(s)
 # --- lighter page: move the ar/es translations out of index.html; only the visitor's language is loaded ---
